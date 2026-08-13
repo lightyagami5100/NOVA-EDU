@@ -1,0 +1,2 @@
+components/Chat/ChatMessage.tsx(314,21): error TS2322: Type 'DefaultTFuncReturn' is not assignable to type 'string | undefined'.
+  Type 'null' is not assignable to type 'string | undefined'.

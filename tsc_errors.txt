@@ -1,0 +1,13 @@
+components/Chat/ChatMessage.tsx(224,21): error TS2322: Type 'DefaultTFuncReturn' is not assignable to type 'string | undefined'.
+  Type 'null' is not assignable to type 'string | undefined'.
+components/Chat/ChatMessage.tsx(231,21): error TS2322: Type 'DefaultTFuncReturn' is not assignable to type 'string | undefined'.
+components/Chat/ChatMessage.tsx(238,21): error TS2322: Type 'DefaultTFuncReturn' is not assignable to type 'string | undefined'.
+components/Chat/ChatMessage.tsx(251,32): error TS2339: Property 'inline' does not exist on type 'ClassAttributes<HTMLElement> & HTMLAttributes<HTMLElement> & ExtraProps'.
+components/Chat/ChatMessage.tsx(315,21): error TS2322: Type 'DefaultTFuncReturn' is not assignable to type 'string | undefined'.
+components/Chat/ModelSelect.tsx(88,11): error TS2322: Type '{ children: Element[]; className: string; placeholder: string; value: string | undefined; onChange: (e: ChangeEvent<HTMLSelectElement>) => void; }' is not assignable to type 'DetailedHTMLProps<SelectHTMLAttributes<HTMLSelectElement>, HTMLSelectElement>'.
+  Property 'placeholder' does not exist on type 'DetailedHTMLProps<SelectHTMLAttributes<HTMLSelectElement>, HTMLSelectElement>'.
+components/Sidebar/SidebarButton.tsx(5,9): error TS2503: Cannot find namespace 'JSX'.
+pages/api/parse-pdf.ts(2,17): error TS7016: Could not find a declaration file for module 'pdf-parse'. 'D:/finchatbot/chatbot-ollama/node_modules/pdf-parse/index.js' implicitly has an 'any' type.
+  Try `npm i --save-dev @types/pdf-parse` if it exists or add a new declaration (.d.ts) file containing `declare module 'pdf-parse';`
+utils/app/pdf.ts(1,17): error TS7016: Could not find a declaration file for module 'pdf-parse'. 'D:/finchatbot/chatbot-ollama/node_modules/pdf-parse/index.js' implicitly has an 'any' type.
+  Try `npm i --save-dev @types/pdf-parse` if it exists or add a new declaration (.d.ts) file containing `declare module 'pdf-parse';`
