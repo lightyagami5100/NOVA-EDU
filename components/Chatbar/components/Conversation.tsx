@@ -102,12 +102,12 @@ export const ConversationComponent = ({ conversation }: Props) => {
   return (
     <div className="relative flex items-center">
       {isRenaming && selectedConversation?.id === conversation.id ? (
-        <div className="flex w-full items-center gap-3 rounded-lg bg-blue-100 dark:bg-gray-800/90 p-3">
-          <div className="flex h-6 w-6 items-center justify-center rounded-md bg-teal-500/80 text-white">
+        <div className="flex w-full items-center gap-3 rounded-lg bg-gray-800/90 border border-purple-500/30 p-3 transition-all duration-200">
+          <div className="flex h-6 w-6 items-center justify-center rounded-sm bg-purple-600/80 text-white shadow-[0_0_10px_rgba(168,85,247,0.4)]">
             <IconMessage size={16} stroke={2} />
           </div>
           <input
-            className="mr-12 flex-1 overflow-hidden overflow-ellipsis border-neutral-300 bg-transparent text-left text-[12.5px] leading-3 text-gray-800 dark:text-white outline-none focus:border-blue-300"
+            className="mr-12 flex-1 overflow-hidden overflow-ellipsis border-b border-purple-500/50 bg-transparent text-left text-[12.5px] leading-3 text-white outline-none focus:border-purple-400 font-mono tracking-wide"
             type="text"
             value={renameValue}
             onChange={(e) => setRenameValue(e.target.value)}
@@ -117,25 +117,22 @@ export const ConversationComponent = ({ conversation }: Props) => {
         </div>
       ) : (
         <button
-          className={`flex w-full cursor-pointer items-center gap-3 rounded-lg p-3 text-sm transition-colors duration-200 hover:bg-blue-100 dark:hover:bg-gray-800/90 ${
-            messageIsStreaming ? 'disabled:cursor-not-allowed' : ''
-          } ${
-            selectedConversation?.id === conversation.id
-              ? 'bg-blue-100 dark:bg-gray-800/90'
+          className={`group flex w-full cursor-pointer items-center gap-3 rounded-sm p-3 text-sm transition-all duration-200 border border-transparent hover:border-purple-500/30 hover:bg-white/5 ${messageIsStreaming ? 'disabled:cursor-not-allowed' : ''
+            } ${selectedConversation?.id === conversation.id
+              ? 'bg-white/10 border-purple-500/40 shadow-[0_0_15px_rgba(168,85,247,0.1)]'
               : ''
-          }`}
+            }`}
           onClick={() => handleSelectConversation(conversation)}
           disabled={messageIsStreaming}
           draggable="true"
           onDragStart={(e) => handleDragStart(e, conversation)}
         >
-          <div className="flex h-6 w-6 items-center justify-center rounded-md bg-teal-500/80 text-white">
+          <div className={`flex h-6 w-6 items-center justify-center rounded-sm transition-colors duration-200 ${selectedConversation?.id === conversation.id ? 'bg-purple-600 text-white shadow-[0_0_8px_rgba(168,85,247,0.6)]' : 'bg-gray-800 text-gray-400 group-hover:text-purple-300 group-hover:bg-purple-900/40'}`}>
             <IconMessage size={16} stroke={2} />
           </div>
           <div
-            className={`relative max-h-5 flex-1 overflow-hidden text-ellipsis whitespace-nowrap break-all text-left text-[12.5px] leading-3 text-gray-800 dark:text-white ${
-              selectedConversation?.id === conversation.id ? 'pr-12' : 'pr-1'
-            }`}
+            className={`relative max-h-5 flex-1 overflow-hidden text-ellipsis whitespace-nowrap break-all text-left text-[12.5px] leading-3 font-medium tracking-wide ${selectedConversation?.id === conversation.id ? 'pr-12 text-white' : 'pr-1 text-gray-400 group-hover:text-gray-200'
+              }`}
           >
             {conversation.name}
           </div>

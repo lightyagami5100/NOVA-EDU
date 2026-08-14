@@ -1,5 +1,5 @@
 import { IconFolderPlus, IconMistOff, IconPlus } from '@tabler/icons-react';
-import { ReactNode } from 'react';
+import { ReactNode, memo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -47,7 +47,7 @@ const Sidebar = <T,>({
   };
 
   const highlightDrop = (e: any) => {
-    e.target.style.background = '#bfdbfe'; // blue-200 for light; acceptable in dark as well
+    e.target.style.background = '#f5d0fe'; // primary-200 for light
   };
 
   const removeHighlight = (e: any) => {
@@ -57,22 +57,22 @@ const Sidebar = <T,>({
   return isOpen ? (
     <div>
       <div
-        className={`fixed top-0 ${side}-0 z-40 flex h-full w-[260px] flex-none flex-col space-y-2 bg-gradient-to-b from-blue-50 to-blue-100 dark:from-[#0e1728] dark:to-[#0e1728] p-2 text-[14px] transition-all sm:relative sm:top-0 ${side === 'left' ? 'border-r' : 'border-l'} border-blue-100 dark:border-[#0b1220]`}
+        className={`fixed top-0 ${side}-0 z-40 flex h-full w-[260px] flex-none flex-col space-y-2 bg-[#0b1220] p-2 text-[14px] transition-all sm:relative sm:top-0 ${side === 'left' ? 'border-r' : 'border-l'} border-primary-500/20`}
       >
         <div className="flex items-center">
           <button
-            className="text-sidebar flex w-[190px] flex-shrink-0 cursor-pointer select-none items-center gap-3 rounded-md border p-3 transition-colors duration-200 border-blue-200 text-gray-700 hover:bg-blue-100 dark:border-white/20 dark:text-white dark:hover:bg-white/10"
+            className="text-sidebar flex w-[190px] flex-shrink-0 cursor-pointer select-none items-center gap-3 rounded-xl border border-primary-500/20 p-3 transition-all duration-200 text-white hover:bg-primary-500/10 hover:shadow-glow"
             onClick={() => {
               handleCreateItem();
               handleSearchTerm('');
             }}
           >
             <IconPlus size={16} />
-            {addItemButtonTitle}
+            <span className="font-mono font-bold tracking-widest text-sm">{addItemButtonTitle.toUpperCase()}</span>
           </button>
 
           <button
-            className="ml-2 flex flex-shrink-0 cursor-pointer items-center gap-3 rounded-md border p-3 text-sm transition-colors duration-200 border-blue-200 text-gray-700 hover:bg-blue-100 dark:border-white/20 dark:text-white dark:hover:bg-white/10"
+            className="ml-2 flex flex-shrink-0 cursor-pointer items-center gap-3 rounded-xl border border-primary-500/20 p-3 text-sm transition-all duration-200 text-white hover:bg-primary-500/10 hover:shadow-glow"
             onClick={handleCreateFolder}
           >
             <IconFolderPlus size={16} />
@@ -86,7 +86,7 @@ const Sidebar = <T,>({
 
         <div className="flex-grow overflow-auto">
           {items?.length > 0 && (
-            <div className="flex border-b border-blue-200 dark:border-white/20 pb-2">
+            <div className="flex border-b border-primary-200 dark:border-white/20 pb-2">
               {folderComponent}
             </div>
           )}
@@ -120,4 +120,6 @@ const Sidebar = <T,>({
   );
 };
 
-export default Sidebar;
+export default memo(Sidebar) as typeof Sidebar;
+
+

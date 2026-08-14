@@ -9,107 +9,52 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        // Modern Primary Palette
+        // CYGNUS Deep Space Palette
+        // Corporate Punk / FUI Palette
+        void: '#030305',
+        panel: '#0a0a0c',
+        acid: {
+          DEFAULT: '#d000ff', // Neon Purple
+          500: '#d000ff',
+          hover: '#e056fd',
+        },
+        tech: {
+          DEFAULT: '#00ff9d',
+          alert: '#ff003c',
+        },
         primary: {
-          50: '#f0f9ff',
-          100: '#e0f2fe',
-          200: '#bae6fd',
-          300: '#7dd3fc',
-          400: '#38bdf8',
-          500: '#0ea5e9',
-          600: '#0284c7',
-          700: '#0369a1',
-          800: '#075985',
-          900: '#0c4a6e',
-          950: '#082f49',
+          DEFAULT: '#d000ff',
+          50: '#fdf4ff',
+          100: '#fae8ff',
+          200: '#f5d0fe',
+          300: '#f0abfc',
+          400: '#e879f9',
+          500: '#d946ef',
+          600: '#c026d3',
+          700: '#a21caf',
+          800: '#86198f',
+          900: '#701a75',
+          950: '#4a044e',
         },
-        // Modern Gray Scale
         gray: {
-          50: '#f8fafc',
-          100: '#f1f5f9',
-          200: '#e2e8f0',
-          300: '#cbd5e1',
-          400: '#94a3b8',
-          500: '#64748b',
-          600: '#475569',
-          700: '#334155',
-          800: '#1e293b',
-          900: '#0f172a',
-          950: '#020617',
-        },
-        // Modern Dark Theme
-        dark: {
-          50: '#f8fafc',
-          100: '#f1f5f9',
-          200: '#e2e8f0',
-          300: '#cbd5e1',
-          400: '#94a3b8',
-          500: '#64748b',
-          600: '#475569',
-          700: '#334155',
-          800: '#1e293b',
-          900: '#0f172a',
-          950: '#020617',
-        },
-        // Modern Accent Colors
-        accent: {
-          blue: '#3b82f6',
-          purple: '#8b5cf6',
-          pink: '#ec4899',
-          green: '#10b981',
-          yellow: '#f59e0b',
-          orange: '#f97316',
-          red: '#ef4444',
-        },
-        // Modern Message Colors
-        message: {
-          user: {
-            light: '#f0f9ff',
-            dark: '#1e3a8a',
-          },
-          assistant: {
-            light: '#f8fafc',
-            dark: '#1e293b',
-          },
-        },
-        // Modern Status Colors
-        status: {
-          success: '#10b981',
-          warning: '#f59e0b',
-          error: '#ef4444',
-          info: '#3b82f6',
+          50: '#e5e7eb',
+          100: '#d1d5db',
+          200: '#9ca3af',
+          300: '#6b7280',
+          400: '#4b5563',
+          500: '#374151', // Tech Gray
+          600: '#1f2937',
+          700: '#111827',
+          800: '#0a0a0c', // Soft Panel
+          900: '#030305', // Void
+          950: '#000000',
         },
       },
       fontFamily: {
-        // Modern Font Stack
-        sans: [
-          'Inter',
-          'ui-sans-serif',
-          'system-ui',
-          '-apple-system',
-          'BlinkMacSystemFont',
-          'Segoe UI',
-          'Roboto',
-          'Helvetica Neue',
-          'Arial',
-          'Noto Sans',
-          'sans-serif',
-          'Apple Color Emoji',
-          'Segoe UI Emoji',
-          'Segoe UI Symbol',
-          'Noto Color Emoji',
-        ],
-        mono: [
-          'JetBrains Mono',
-          'ui-monospace',
-          'SFMono-Regular',
-          'Menlo',
-          'Monaco',
-          'Consolas',
-          'Liberation Mono',
-          'Courier New',
-          'monospace',
-        ],
+        // CYGNUS Typography
+        sans: ['Rajdhani', 'sans-serif'],
+        header: ['Orbitron', 'sans-serif'],
+        mono: ['JetBrains Mono', 'monospace'],
       },
       fontSize: {
         // Modern Typography Scale
@@ -146,9 +91,14 @@ module.exports = {
         'glass': '0 8px 32px -8px rgb(0 0 0 / 0.2), 0 4px 16px -4px rgb(0 0 0 / 0.12)',
       },
       borderRadius: {
-        // Modern Border Radius
-        '4xl': '2rem',
-        '5xl': '2.5rem',
+        'none': '0',
+        'sm': '1px',
+        DEFAULT: '2px',
+        'md': '4px',
+        'lg': '0px', // OVERRIDE ROUNDED LOOK
+        'xl': '0px', // OVERRIDE ROUNDED LOOK
+        '2xl': '0px', // OVERRIDE ROUNDED LOOK
+        '3xl': '0px', // OVERRIDE ROUNDED LOOK
         'full': '9999px',
       },
       animation: {

@@ -13,7 +13,7 @@ export const Navbar: FC<Props> = ({
   onNewConversation,
 }) => {
   return (
-    <nav className="flex w-full justify-between bg-[#202123] py-3 px-4">
+    <nav className="flex w-full justify-between bg-[#0b1220] py-3 px-4 border-b border-primary-500/20 text-gray-100">
       <div className="mr-4"></div>
 
       <div className="max-w-[240px] overflow-hidden text-ellipsis whitespace-nowrap">

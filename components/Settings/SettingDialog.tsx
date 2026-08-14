@@ -45,6 +45,8 @@ export const SettingDialog: FC<Props> = ({ open, onClose }) => {
 
   const handleSave = () => {
     homeDispatch({ field: 'lightMode', value: state.theme });
+    homeDispatch({ field: 'longTermMemory', value: state.longTermMemory });
+    localStorage.setItem('longTermMemory', state.longTermMemory); // Explicit save
     saveSettings(state);
   };
 
@@ -65,31 +67,64 @@ export const SettingDialog: FC<Props> = ({ open, onClose }) => {
 
           <div
             ref={modalRef}
-            className="dark:border-netural-400 inline-block max-h-[400px] transform overflow-y-auto rounded-lg border border-gray-300 bg-white px-4 pt-5 pb-4 text-left align-bottom shadow-xl transition-all dark:bg-[#202123] sm:my-8 sm:max-h-[600px] sm:w-full sm:max-w-lg sm:p-6 sm:align-middle"
+            className="inline-block max-h-[400px] transform overflow-y-auto rounded-2xl border border-primary-500/20 glass-panel px-4 pt-5 pb-4 text-left align-bottom shadow-xl transition-all sm:my-8 sm:max-h-[600px] sm:w-full sm:max-w-lg sm:p-6 sm:align-middle"
             role="dialog"
           >
-            <div className="text-lg pb-4 font-bold text-black dark:text-neutral-200">
+            <div className="text-lg pb-4 font-bold text-gray-100 text-glow">
               {t('Settings')}
             </div>
 
-            <div className="text-sm font-bold mb-2 text-black dark:text-neutral-200">
+            <div className="text-sm font-bold mb-2 text-gray-200">
               {t('Theme')}
             </div>
 
             <select
-              className="w-full cursor-pointer bg-transparent p-2 text-neutral-700 dark:text-neutral-200"
+              className="w-full cursor-pointer bg-[#0b1220]/50 p-3 rounded-xl border border-primary-500/30 text-gray-200 focus:outline-none focus:border-primary-500 transition-colors"
               value={state.theme}
               onChange={(event) =>
                 dispatch({ field: 'theme', value: event.target.value })
               }
             >
-              <option value="dark">{t('Dark mode')}</option>
-              <option value="light">{t('Light mode')}</option>
+              <option value="dark" className="bg-[#0b1220]">{t('Dark mode')}</option>
+              <option value="light" className="bg-[#0b1220]">{t('Light mode')}</option>
             </select>
+
+            <div className="text-sm font-bold mb-2 mt-4 text-gray-200">
+              {t('Monthly Income')}
+            </div>
+
+            <input
+              className="w-full cursor-pointer bg-[#0b1220]/50 p-3 rounded-xl border border-primary-500/30 text-gray-200 focus:outline-none focus:border-primary-500 transition-colors placeholder-gray-500"
+              type="number"
+              placeholder={t('Enter monthly income') || 'Enter monthly income'}
+              value={state.monthlyIncome || ''}
+              onChange={(event) =>
+                dispatch({
+                  field: 'monthlyIncome',
+                  value: event.target.value ? parseFloat(event.target.value) : undefined,
+                })
+              }
+            />
+
+            <div className="text-sm font-bold mb-2 mt-4 text-gray-200">
+              {t('Long Term Memory')}
+            </div>
+
+            <textarea
+              className="w-full h-32 cursor-pointer bg-[#0b1220]/50 p-3 rounded-xl border border-primary-500/30 text-gray-200 focus:outline-none focus:border-primary-500 transition-colors placeholder-gray-500 resize-none font-mono text-sm"
+              placeholder={t('Enter facts about your team, project, or self...') || 'Enter facts about your team, project, or self...'}
+              value={state.longTermMemory || ''}
+              onChange={(event) =>
+                dispatch({
+                  field: 'longTermMemory',
+                  value: event.target.value,
+                })
+              }
+            />
 
             <button
               type="button"
-              className="w-full px-4 py-2 mt-6 border rounded-lg shadow border-neutral-500 text-neutral-900 hover:bg-neutral-100 focus:outline-none dark:border-neutral-800 dark:border-opacity-50 dark:bg-white dark:text-black dark:hover:bg-neutral-300"
+              className="w-full px-4 py-3 mt-6 border border-transparent rounded-xl shadow-lg bg-primary-600 text-white hover:bg-primary-700 focus:outline-none transition-all hover:scale-[1.02]"
               onClick={() => {
                 handleSave();
                 onClose();

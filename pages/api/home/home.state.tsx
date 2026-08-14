@@ -22,6 +22,8 @@ export interface HomeInitialState {
   messageError: boolean;
   searchTerm: string;
   defaultModelId: OllamaModelID | undefined;
+  showDashboard: boolean;
+  themeStyle: 'modern' | 'cygnus';
 }
 
 export const initialState: HomeInitialState = {
@@ -42,4 +44,6 @@ export const initialState: HomeInitialState = {
   messageError: false,
   searchTerm: '',
   defaultModelId: undefined,
+  showDashboard: false,
+  themeStyle: 'modern',
 };

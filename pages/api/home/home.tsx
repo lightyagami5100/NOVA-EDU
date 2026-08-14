@@ -63,6 +63,7 @@ const Home = ({ defaultModelId }: Props) => {
       selectedConversation,
       prompts,
       temperature,
+      themeStyle,
     },
     dispatch,
   } = contextValue;
@@ -226,6 +227,12 @@ const Home = ({ defaultModelId }: Props) => {
         value: settings.theme,
       });
     }
+    if (settings.themeStyle) {
+      dispatch({
+        field: 'themeStyle',
+        value: settings.themeStyle,
+      });
+    }
 
     if (window.innerWidth < 640) {
       dispatch({ field: 'showChatbar', value: false });
@@ -315,7 +322,7 @@ const Home = ({ defaultModelId }: Props) => {
       </Head>
       {selectedConversation && (
         <main
-          className={`flex h-screen w-screen flex-col text-sm text-white dark:text-white ${lightMode}`}
+          className={`flex h-screen w-screen flex-col text-sm text-white dark:text-white ${lightMode} theme-${themeStyle}`}
         >
           <div className="fixed top-0 w-full sm:hidden">
             <Navbar

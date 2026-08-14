@@ -20,7 +20,7 @@ export const ClearConversations: FC<Props> = ({ onClearConversations }) => {
   };
 
   return isConfirming ? (
-    <div className="flex w-full cursor-pointer items-center rounded-lg py-3 px-3 hover:bg-blue-100 dark:hover:bg-white/10">
+    <div className="flex w-full cursor-pointer items-center rounded-none py-3 px-3 hover:bg-white/10 text-white transition-colors duration-200 hover:border-l-2 hover:border-acid">
       <IconTrash size={18} className="text-gray-500 dark:text-neutral-300" />
 
       <div className="ml-3 flex-1 text-left text-[12.5px] leading-3 text-gray-700 dark:text-white">

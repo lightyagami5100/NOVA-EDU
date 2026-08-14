@@ -53,7 +53,7 @@ export const FinancialDashboard: FC<Props> = () => {
 
     return (
         <div className="flex flex-col h-full w-full bg-gradient-to-b from-[#0e1728] to-[#0b1220] p-4 md:p-8 overflow-y-auto">
-            <div className="max-w-5xl mx-auto w-full space-y-8 animate-fade-in">
+            <div className="max-w-5xl mx-auto w-full space-y-8">
 
                 {/* Header */}
                 <div className="flex justify-between items-center pb-6 border-b border-primary-500/20">

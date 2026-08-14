@@ -1,5 +1,5 @@
 import { IconX } from '@tabler/icons-react';
-import { FC } from 'react';
+import { FC, useEffect, useState } from 'react';
 
 import { useTranslation } from 'next-i18next';
 
@@ -10,12 +10,30 @@ interface Props {
 }
 const Search: FC<Props> = ({ placeholder, searchTerm, onSearch }) => {
   const { t } = useTranslation('sidebar');
+  const [localTerm, setLocalTerm] = useState(searchTerm);
+
+  // Sync local term if parent updates it externally (e.g. clearing search)
+  useEffect(() => {
+    setLocalTerm(searchTerm);
+  }, [searchTerm]);
+
+  // Debounce the callback
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (localTerm !== searchTerm) {
+        onSearch(localTerm);
+      }
+    }, 300); // 300ms debounce
+
+    return () => clearTimeout(timer);
+  }, [localTerm, searchTerm, onSearch]);
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    onSearch(e.target.value);
+    setLocalTerm(e.target.value);
   };
 
   const clearSearch = () => {
+    setLocalTerm('');
     onSearch('');
   };
 
@@ -23,15 +41,15 @@ const Search: FC<Props> = ({ placeholder, searchTerm, onSearch }) => {
     <div className="relative flex items-center">
       <input
         className="w-full flex-1 rounded-md border px-4 py-3 pr-10 text-[14px] leading-3 
-          border-blue-200 bg-white text-gray-700 placeholder-gray-400
+          border-primary-500/20 bg-panel text-gray-100 placeholder-gray-500 focus:border-acid rounded-none
           dark:border-white/20 dark:bg-[#0e1728] dark:text-white dark:placeholder-white/60"
         type="text"
         placeholder={t(placeholder) || ''}
-        value={searchTerm}
+        value={localTerm}
         onChange={handleSearchChange}
       />
 
-      {searchTerm && (
+      {localTerm && (
         <IconX
           className="absolute right-4 cursor-pointer text-gray-400 hover:text-gray-500 dark:text-neutral-300 dark:hover:text-neutral-400"
           size={18}

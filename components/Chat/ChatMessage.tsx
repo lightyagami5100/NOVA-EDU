@@ -6,6 +6,8 @@ import {
   IconTrash,
   IconUser,
   IconFileTypePdf,
+  IconVolume,
+  IconPlayerStop,
 } from '@tabler/icons-react';
 import { FC, memo, useContext, useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
@@ -20,6 +22,7 @@ import HomeContext from '@/pages/api/home/home.context';
 
 import { CodeBlock } from '../Markdown/CodeBlock';
 import { MemoizedReactMarkdown } from '../Markdown/MemoizedReactMarkdown';
+import { useTextToSpeech } from '@/hooks/useTextToSpeech';
 
 // Import safely to avoid build issues
 import remarkGfm from 'remark-gfm';
@@ -30,10 +33,11 @@ import remarkMath from 'remark-math';
 export interface Props {
   message: Message;
   messageIndex: number;
-  onEdit?: (editedMessage: Message) => void
+  onEdit?: (editedMessage: Message) => void;
+  onSend?: (message: Message) => void;
 }
 
-export const ChatMessage: FC<Props> = memo(({ message, messageIndex, onEdit }) => {
+export const ChatMessage: FC<Props> = memo(({ message, messageIndex, onEdit, onSend }) => {
   const { t } = useTranslation('chat');
 
   const {
@@ -45,6 +49,26 @@ export const ChatMessage: FC<Props> = memo(({ message, messageIndex, onEdit }) =
   const [isTyping, setIsTyping] = useState<boolean>(false);
   const [messageContent, setMessageContent] = useState(message.content);
   const [messagedCopied, setMessageCopied] = useState(false);
+
+  const { isSpeaking, speak, cancel } = useTextToSpeech();
+  const [isMessageSpeaking, setIsMessageSpeaking] = useState(false);
+
+  useEffect(() => {
+    if (!isSpeaking) {
+      setIsMessageSpeaking(false);
+    }
+  }, [isSpeaking]);
+
+  const handleSpeak = () => {
+    if (isMessageSpeaking) {
+      cancel();
+      setIsMessageSpeaking(false);
+    } else {
+      speak(message.content);
+      setIsMessageSpeaking(true);
+    }
+  };
+
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -110,7 +134,7 @@ export const ChatMessage: FC<Props> = memo(({ message, messageIndex, onEdit }) =
 
     navigator.clipboard.writeText(message.content).then(() => {
       setMessageCopied(true);
-      toast.success(t('Copied message') || 'Copied message');
+      toast.success((t('Copied message') as string) || 'Copied message');
       setTimeout(() => {
         setMessageCopied(false);
       }, 2000);
@@ -131,22 +155,21 @@ export const ChatMessage: FC<Props> = memo(({ message, messageIndex, onEdit }) =
 
   return (
     <div
-      className={`group md:px-4 message-bubble ${
-        message.role === 'assistant'
-          ? 'bg-gradient-to-br from-message-assistant-light to-gray-50 dark:from-message-assistant-dark dark:to-gray-800/50 backdrop-blur-sm'
-          : 'bg-gradient-to-br from-message-user-light to-white dark:from-message-user-dark dark:to-gray-800/50 backdrop-blur-sm'
-      }`}
+      className={`group md:px-4 mb-6`}
       style={{ overflowWrap: 'anywhere' }}
     >
-      <div className="relative m-auto flex p-3 text-base md:max-w-2xl md:gap-4 md:py-4 lg:max-w-2xl lg:px-0 xl:max-w-3xl">
-        <div className="min-w-[40px] text-right">
+      <div className={`relative m-auto flex p-4 text-base md:max-w-2xl md:gap-4 lg:max-w-2xl lg:px-0 xl:max-w-3xl rounded-2xl border backdrop-blur-sm transition-all duration-200 ${message.role === 'assistant'
+        ? 'bg-[#0e1728]/80 border-primary-500/20 shadow-message'
+        : 'bg-primary-900/10 border-primary-500/30 flex-row-reverse'
+        }`}>
+        <div className="min-w-[40px] flex justify-center">
           {message.role === 'assistant' ? (
-            <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-gradient-to-br from-primary-500 to-accent-purple text-white shadow-card hover:shadow-hover transition-all duration-200 group-hover:scale-105">
-              <IconRobot size={20} stroke={2} />
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-500/10 text-primary-400 shadow-[0_0_15px_rgba(168,85,247,0.2)]">
+              <IconRobot size={22} stroke={1.5} />
             </div>
           ) : (
-            <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-gradient-to-br from-accent-green to-accent-blue text-white shadow-card hover:shadow-hover transition-all duration-200 group-hover:scale-105">
-              <IconUser size={20} stroke={2} />
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/10 text-blue-400 shadow-[0_0_15px_rgba(59,130,246,0.2)]">
+              <IconUser size={22} stroke={1.5} />
             </div>
           )}
         </div>
@@ -179,7 +202,7 @@ export const ChatMessage: FC<Props> = memo(({ message, messageIndex, onEdit }) =
                       onClick={handleEditMessage}
                       disabled={messageContent.trim().length <= 0}
                     >
-                      {t('Save & Submit')}
+                      {t('Save & Submit') as string || 'Save & Submit'}
                     </button>
                     <button
                       className="px-6 py-2 rounded-xl border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 font-medium transition-all duration-200"
@@ -188,29 +211,29 @@ export const ChatMessage: FC<Props> = memo(({ message, messageIndex, onEdit }) =
                         setIsEditing(false);
                       }}
                     >
-                      {t('Cancel')}
+                      {t('Cancel') as string || 'Cancel'}
                     </button>
                   </div>
                 </div>
               ) : (
-                <div className="flex-1">
+                <div className="flex-1 font-mono text-sm leading-relaxed">
                   {message.file && (
-                    <div className="mb-2 inline-flex items-center gap-2 px-3 py-2 bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-lg">
+                    <div className="mb-2 inline-flex items-center gap-2 px-3 py-2 bg-void border border-white/20 rounded-none">
                       <IconFileTypePdf size={16} className="text-red-600" />
-                      <div className="text-sm">
-                        <div className="font-medium text-neutral-900 dark:text-neutral-100">
+                      <div className="text-sm font-mono">
+                        <div className="font-medium text-white">
                           {message.file.name}
                         </div>
                         {message.file.metadata && (
-                          <div className="text-xs text-neutral-500 dark:text-neutral-400">
-                            {message.file.metadata.pages && `${message.file.metadata.pages} pages`}
+                          <div className="text-xs text-gray-500">
+                            {message.file.metadata.pages && `${message.file.metadata.pages} PGS`}
                             {message.file.metadata.title && ` • ${message.file.metadata.title}`}
                           </div>
                         )}
                       </div>
                     </div>
                   )}
-                  <div className="prose whitespace-pre-wrap dark:prose-invert">
+                  <div className="prose whitespace-pre-wrap dark:prose-invert font-mono max-w-none">
                     {message.content}
                   </div>
                 </div>
@@ -220,22 +243,33 @@ export const ChatMessage: FC<Props> = memo(({ message, messageIndex, onEdit }) =
                 <div className="md:-mr-8 ml-1 md:ml-0 flex flex-col md:flex-row gap-2 md:gap-1 items-center md:items-start justify-end md:justify-start">
                   <button
                     className="invisible group-hover:visible focus:visible text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200 hover:scale-110 group/tooltip"
+                    onClick={handleSpeak}
+                    title={isMessageSpeaking ? "Stop speaking" : "Speak message"}
+                  >
+                    {isMessageSpeaking ? (
+                      <IconPlayerStop size={18} stroke={1.5} className="text-acid animate-pulse" />
+                    ) : (
+                      <IconVolume size={18} stroke={1.5} className="group-hover/tooltip:scale-125 transition-transform duration-200" />
+                    )}
+                  </button>
+                  <button
+                    className="invisible group-hover:visible focus:visible text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200 hover:scale-110 group/tooltip"
                     onClick={toggleEditing}
-                    title={t('Edit message')}
+                    title={`${t('Edit message') || 'Edit message'}`}
                   >
                     <IconEdit size={18} stroke={1.5} className="group-hover/tooltip:rotate-12 transition-transform duration-200" />
                   </button>
                   <button
                     className="invisible group-hover:visible focus:visible text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200 hover:scale-110 group/tooltip"
                     onClick={copyOnClick}
-                    title={t('Copy message')}
+                    title={`${t('Copy message') || 'Copy message'}`}
                   >
                     <IconCopy size={18} stroke={1.5} className="group-hover/tooltip:scale-125 transition-transform duration-200" />
                   </button>
                   <button
                     className="invisible group-hover:visible focus:visible text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 p-2 rounded-xl hover:bg-red-50 dark:hover:bg-red-900/20 transition-all duration-200 hover:scale-110 group/tooltip"
                     onClick={handleDeleteMessage}
-                    title={t('Delete message')}
+                    title={`${t('Delete message') || 'Delete message'}`}
                   >
                     <IconTrash size={18} stroke={1.5} className="group-hover/tooltip:rotate-12 transition-transform duration-200" />
                   </button>
@@ -248,7 +282,9 @@ export const ChatMessage: FC<Props> = memo(({ message, messageIndex, onEdit }) =
                 className="prose dark:prose-invert flex-1"
                 remarkPlugins={[remarkGfm, remarkMath]}
                 components={{
-                  code({ node, inline, className, children, ...props }) {
+                  code({ node, className, children, ...props }: any) {
+                    const match = /language-(\w+)/.exec(className || '');
+                    const inline = !match && !String(children).includes('\n');
                     const childrenArray = Array.isArray(children) ? children : [children];
                     if (childrenArray.length) {
                       if (childrenArray[0] === '▍') {
@@ -260,7 +296,7 @@ export const ChatMessage: FC<Props> = memo(({ message, messageIndex, onEdit }) =
                       }
                     }
 
-                    const match = /language-(\w+)/.exec(className || '');
+
 
                     return !inline ? (
                       <CodeBlock
@@ -298,12 +334,22 @@ export const ChatMessage: FC<Props> = memo(({ message, messageIndex, onEdit }) =
                   },
                 }}
               >
-                {`${message.content}${
-                  messageIsStreaming && messageIndex == (selectedConversation?.messages.length ?? 0) - 1 ? '`▍`' : ''
-                }`}
+                {`${message.content.split('[SUGGESTION:')[0]}${messageIsStreaming && messageIndex == (selectedConversation?.messages.length ?? 0) - 1 ? '`▍`' : ''
+                  }`}
               </MemoizedReactMarkdown>
 
               <div className="md:-mr-8 ml-1 md:ml-0 flex flex-col md:flex-row gap-2 md:gap-1 items-center md:items-start justify-end md:justify-start">
+                <button
+                  className="invisible group-hover:visible focus:visible text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200 hover:scale-110 group/tooltip"
+                  onClick={handleSpeak}
+                  title={isMessageSpeaking ? "Stop speaking" : "Speak message"}
+                >
+                  {isMessageSpeaking ? (
+                    <IconPlayerStop size={18} stroke={1.5} className="text-acid animate-pulse" />
+                  ) : (
+                    <IconVolume size={18} stroke={1.5} className="group-hover/tooltip:scale-125 transition-transform duration-200" />
+                  )}
+                </button>
                 {messagedCopied ? (
                   <div className="p-2 rounded-xl bg-green-100 dark:bg-green-900/20 text-green-600 dark:text-green-400 animate-scale-in">
                     <IconCheck size={18} stroke={1.5} />
@@ -312,7 +358,7 @@ export const ChatMessage: FC<Props> = memo(({ message, messageIndex, onEdit }) =
                   <button
                     className="invisible group-hover:visible focus:visible text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200 hover:scale-110 group/tooltip"
                     onClick={copyOnClick}
-                    title={t('Copy message')}
+                    title={`${t('Copy message') || 'Copy message'}`}
                   >
                     <IconCopy size={18} stroke={1.5} className="group-hover/tooltip:scale-125 transition-transform duration-200" />
                   </button>
@@ -321,6 +367,31 @@ export const ChatMessage: FC<Props> = memo(({ message, messageIndex, onEdit }) =
             </div>
           )}
         </div>
+
+        {/* Generative Follow-up Chips */}
+        {message.role === 'assistant' && !isEditing && (
+          (() => {
+            const suggestionRegex = /\[SUGGESTION: (.*?)\]/g;
+            const suggestions = Array.from(message.content.matchAll(suggestionRegex), m => m[1]);
+
+            if (suggestions.length > 0) {
+              return (
+                <div className="flex flex-wrap gap-2 mt-2 ml-10 pl-1">
+                  {suggestions.map((suggestion, index) => (
+                    <button
+                      key={index}
+                      className="px-4 py-2 text-xs font-medium text-acid border border-acid/30 rounded-full hover:bg-acid/10 transition-colors duration-200 animate-in fade-in slide-in-from-top-1"
+                      onClick={() => onSend?.({ role: 'user', content: suggestion })}
+                    >
+                      {suggestion}
+                    </button>
+                  ))}
+                </div>
+              );
+            }
+            return null;
+          })()
+        )}
       </div>
     </div>
   );

@@ -45,6 +45,7 @@ export const OllamaStream = async (
         ...(images && images.length ? { images } : {}),
         options: {
           temperature: temperature,
+          num_predict: 4096,
         },
       }),
       signal: controller.signal,
