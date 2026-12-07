@@ -12,3 +12,9 @@ export const DEFAULT_TEMPERATURE =
 // Timeout for API requests in milliseconds (default: 10 minutes)
 export const API_TIMEOUT_DURATION = 
   parseInt(process.env.NEXT_PUBLIC_API_TIMEOUT || "600000");
+
+export const DEFAULT_MAX_CONTEXT_MESSAGES = 24;
+export const DEFAULT_NUM_PREDICT = 2048;
+export const DEFAULT_NUM_CTX = 4096;
+export const DEFAULT_REPEAT_PENALTY = 1.1;
+export const DEFAULT_TOP_P = 0.9;

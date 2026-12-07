@@ -1,4 +1,5 @@
 import { OllamaModel } from './ollama';
+import { CloudAIConfig } from './settings';
 
 export interface Message {
   role: Role;
@@ -25,8 +26,14 @@ export interface ChatBody {
   system: string;
   prompt: string;
   images?: string[];
-  options?: 
-    { temperature: number }
+  cloudAI?: CloudAIConfig;
+  options?: {
+    temperature: number;
+    num_predict?: number;
+    num_ctx?: number;
+    repeat_penalty?: number;
+    top_p?: number;
+  };
 }
 
 export interface Conversation {

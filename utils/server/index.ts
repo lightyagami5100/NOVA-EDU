@@ -68,13 +68,35 @@ export const OllamaStream = async (
 
     const responseStream = new ReadableStream({
       async start(controller) {
+        let buffer = '';
         try {
           for await (const chunk of res.body as any) {
-            const text = decoder.decode(chunk); 
-            let parsedData = { response: '' };
-            try { parsedData = JSON.parse(text); } catch { }
-            if (parsedData.response) {
-              controller.enqueue(encoder.encode(parsedData.response)); 
+            buffer += decoder.decode(chunk, { stream: true });
+            const lines = buffer.split('\n');
+            buffer = lines.pop() ?? '';
+
+            for (const line of lines) {
+              const trimmed = line.trim();
+              if (!trimmed) continue;
+              try {
+                const parsed = JSON.parse(trimmed);
+                if (parsed.response) {
+                  controller.enqueue(encoder.encode(parsed.response));
+                }
+              } catch {
+                // Ignore incomplete or malformed NDJSON line
+              }
+            }
+          }
+          const trailing = buffer.trim();
+          if (trailing) {
+            try {
+              const parsed = JSON.parse(trailing);
+              if (parsed.response) {
+                controller.enqueue(encoder.encode(parsed.response));
+              }
+            } catch {
+              // Ignore trailing parse error
             }
           }
           controller.close();
