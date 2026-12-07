@@ -57,25 +57,26 @@ const Sidebar = <T,>({
   return isOpen ? (
     <div>
       <div
-        className={`fixed top-0 ${side}-0 z-40 flex h-full w-[260px] flex-none flex-col space-y-2 bg-[#0b1220] p-2 text-[14px] transition-all sm:relative sm:top-0 ${side === 'left' ? 'border-r' : 'border-l'} border-primary-500/20`}
+        className={`fixed top-0 ${side}-0 z-40 flex h-full w-[260px] flex-none flex-col space-y-2 bg-slate-50/95 dark:bg-[#090a0f]/95 backdrop-blur-xl p-2.5 text-[14px] transition-all sm:relative sm:top-0 ${side === 'left' ? 'border-r' : 'border-l'} border-slate-200/80 dark:border-white/[0.08]`}
       >
-        <div className="flex items-center">
+        <div className="flex items-center gap-1.5">
           <button
-            className="text-sidebar flex w-[190px] flex-shrink-0 cursor-pointer select-none items-center gap-3 rounded-xl border border-primary-500/20 p-3 transition-all duration-200 text-white hover:bg-primary-500/10 hover:shadow-glow"
+            className="text-sidebar flex flex-1 cursor-pointer select-none items-center gap-2 rounded-xl border border-slate-200/80 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-2 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10 transition-all text-xs font-semibold shadow-xs active:scale-[0.99]"
             onClick={() => {
               handleCreateItem();
               handleSearchTerm('');
             }}
           >
-            <IconPlus size={16} />
-            <span className="font-mono font-bold tracking-widest text-sm">{addItemButtonTitle.toUpperCase()}</span>
+            <IconPlus size={15} stroke={2} />
+            <span className="font-medium text-xs truncate">{addItemButtonTitle}</span>
           </button>
 
           <button
-            className="ml-2 flex flex-shrink-0 cursor-pointer items-center gap-3 rounded-xl border border-primary-500/20 p-3 text-sm transition-all duration-200 text-white hover:bg-primary-500/10 hover:shadow-glow"
+            className="flex flex-shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-200/80 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-2 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 transition-all shadow-xs active:scale-95"
             onClick={handleCreateFolder}
+            title={t('New folder') || 'New folder'}
           >
-            <IconFolderPlus size={16} />
+            <IconFolderPlus size={15} stroke={1.8} />
           </button>
         </div>
         <Search

@@ -9,52 +9,26 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        // CYGNUS Deep Space Palette
-        // Corporate Punk / FUI Palette
-        void: '#030305',
-        panel: '#0a0a0c',
-        acid: {
-          DEFAULT: '#d000ff', // Neon Purple
-          500: '#d000ff',
-          hover: '#e056fd',
-        },
-        tech: {
-          DEFAULT: '#00ff9d',
-          alert: '#ff003c',
-        },
-        primary: {
-          DEFAULT: '#d000ff',
-          50: '#fdf4ff',
-          100: '#fae8ff',
-          200: '#f5d0fe',
-          300: '#f0abfc',
-          400: '#e879f9',
-          500: '#d946ef',
-          600: '#c026d3',
-          700: '#a21caf',
-          800: '#86198f',
-          900: '#701a75',
-          950: '#4a044e',
-        },
-        gray: {
-          50: '#e5e7eb',
-          100: '#d1d5db',
-          200: '#9ca3af',
-          300: '#6b7280',
-          400: '#4b5563',
-          500: '#374151', // Tech Gray
-          600: '#1f2937',
-          700: '#111827',
-          800: '#0a0a0c', // Soft Panel
-          900: '#030305', // Void
-          950: '#000000',
+        brand: {
+          50: '#f0f7ff',
+          100: '#e0effe',
+          500: '#0071e3', // Apple Cupertino / Google Blue
+          600: '#005bb5',
+          700: '#00478f',
         },
       },
       fontFamily: {
-        // CYGNUS Typography
-        sans: ['Rajdhani', 'sans-serif'],
-        header: ['Orbitron', 'sans-serif'],
-        mono: ['JetBrains Mono', 'monospace'],
+        sans: [
+          'Plus Jakarta Sans',
+          '-apple-system',
+          'BlinkMacSystemFont',
+          'SF Pro Text',
+          'SF Pro Display',
+          'Inter',
+          'system-ui',
+          'sans-serif',
+        ],
+        mono: ['JetBrains Mono', 'SF Mono', 'Menlo', 'monospace'],
       },
       fontSize: {
         // Modern Typography Scale
@@ -75,7 +49,6 @@ module.exports = {
         128: '32rem',
       },
       boxShadow: {
-        // Modern Shadow System
         'sm': '0 1px 2px 0 rgb(0 0 0 / 0.05)',
         'DEFAULT': '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
         'md': '0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)',
@@ -84,21 +57,20 @@ module.exports = {
         '2xl': '0 25px 50px -12px rgb(0 0 0 / 0.25)',
         'inner': 'inset 0 2px 4px 0 rgb(0 0 0 / 0.05)',
         'none': 'none',
-        // Custom Shadows for Modern Look
         'message': '0 2px 8px -1px rgb(0 0 0 / 0.08), 0 1px 4px -2px rgb(0 0 0 / 0.04)',
         'card': '0 4px 12px -2px rgb(0 0 0 / 0.08), 0 2px 8px -4px rgb(0 0 0 / 0.04)',
         'hover': '0 8px 24px -4px rgb(0 0 0 / 0.12), 0 4px 12px -6px rgb(0 0 0 / 0.08)',
-        'glass': '0 8px 32px -8px rgb(0 0 0 / 0.2), 0 4px 16px -4px rgb(0 0 0 / 0.12)',
+        'glass': '0 8px 32px -8px rgb(0 0 0 / 0.15), 0 4px 16px -4px rgb(0 0 0 / 0.08)',
       },
       borderRadius: {
         'none': '0',
-        'sm': '1px',
-        DEFAULT: '2px',
-        'md': '4px',
-        'lg': '0px', // OVERRIDE ROUNDED LOOK
-        'xl': '0px', // OVERRIDE ROUNDED LOOK
-        '2xl': '0px', // OVERRIDE ROUNDED LOOK
-        '3xl': '0px', // OVERRIDE ROUNDED LOOK
+        'sm': '0.25rem',
+        DEFAULT: '0.375rem',
+        'md': '0.5rem',
+        'lg': '0.75rem',
+        'xl': '1rem',
+        '2xl': '1.25rem',
+        '3xl': '1.5rem',
         'full': '9999px',
       },
       animation: {

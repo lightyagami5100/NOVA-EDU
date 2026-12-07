@@ -1,6 +1,12 @@
-import { IconClearAll, IconClipboard, IconPlayerPause, IconPlayerPlay, IconSettings } from '@tabler/icons-react';
-import { GlitchText } from '../Effects/GlitchText';
-import { Scanlines } from '../Effects/Scanlines';
+import {
+  IconClearAll,
+  IconClipboard,
+  IconLayoutSidebarLeftExpand,
+  IconPlayerPause,
+  IconPlayerPlay,
+  IconSettings,
+  IconSparkles,
+} from '@tabler/icons-react';
 import {
   MutableRefObject,
   memo,
@@ -36,6 +42,10 @@ import { SystemPrompt } from './SystemPrompt';
 import { TemperatureSlider } from './Temperature';
 import { MemoizedChatMessage } from './MemoizedChatMessage';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
+import { getSettings } from '@/utils/app/settings';
+import { EDUCATIONAL_PERSONAS } from '@/data/educationalPresets';
+
+
 
 interface Props {
   stopConversationRef: MutableRefObject<boolean>;
@@ -53,6 +63,11 @@ export const Chat = memo(({ stopConversationRef }: Props) => {
       loading,
       prompts,
       longTermMemory,
+      schoolName,
+      selectedGrade,
+      pendingChatPrompt,
+      showChatbar,
+      showPromptbar,
     },
     handleUpdateConversation,
     dispatch: homeDispatch,
@@ -64,6 +79,7 @@ export const Chat = memo(({ stopConversationRef }: Props) => {
   const [showSettings, setShowSettings] = useState<boolean>(false);
   const [showScrollDownButton, setShowScrollDownButton] =
     useState<boolean>(false);
+  const [activePersonaId, setActivePersonaId] = useState<string>('socratic-tutor');
 
   const { playReceive } = useSoundEffects();
 
@@ -194,17 +210,22 @@ export const Chat = memo(({ stopConversationRef }: Props) => {
         // Build a stable transcript with roles and any user attachments inline
         const visiblePrompt = buildPromptFromMessages(updatedConversation.messages);
 
-        // Inject Long Term Memory if available
-        let systemPrompt = updatedConversation.prompt;
+        // Inject Campus Context & Long Term Memory if available
+        const campusContext = `[CAMPUS CONTEXT]: Institution: ${schoolName || 'Army Public School and College Pothwar'} | Active Grade: Class ${selectedGrade || '10'}th (FBISE National Curriculum). Format math formulas in LaTeX ($...$ or $$...$$).`;
+        let systemPrompt = updatedConversation.prompt
+          ? `${updatedConversation.prompt}\n\n${campusContext}`
+          : campusContext;
         if (longTermMemory && longTermMemory.trim().length > 0) {
           systemPrompt += `\n\n[USER MEMORY / FACTS]:\n${longTermMemory}\n[END MEMORY]`;
         }
 
+        const settings = typeof window !== 'undefined' ? getSettings() : undefined;
         const chatBody: ChatBody = {
-          model: updatedConversation.model.name,
+          model: updatedConversation.model?.name || 'llama3.2:latest',
           system: systemPrompt,
           prompt: visiblePrompt,
           images: imagesBase64 && imagesBase64.length ? imagesBase64 : undefined,
+          cloudAI: settings?.cloudAI,
           options: {
             temperature: updatedConversation.temperature,
             num_predict: DEFAULT_NUM_PREDICT,
@@ -493,39 +514,86 @@ export const Chat = memo(({ stopConversationRef }: Props) => {
     }
   }, [currentMessage, handleSend]);
 
+  // Consume cross-workspace Socratic / Catch-Up / Textbook prompts
+  useEffect(() => {
+    if (!pendingChatPrompt || !selectedConversation) return;
+    const { prompt, systemPrompt, personaId, autoSend } = pendingChatPrompt;
+    homeDispatch({ field: 'pendingChatPrompt', value: null });
+    if (personaId) setActivePersonaId(personaId);
+
+    if (systemPrompt) {
+      handleUpdateConversation(selectedConversation, {
+        key: 'prompt',
+        value: systemPrompt,
+      });
+    }
+
+    if (autoSend !== false) {
+      setTimeout(() => {
+        handleSend({ role: 'user', content: prompt }, 0);
+      }, 60);
+    }
+  }, [pendingChatPrompt, selectedConversation, homeDispatch, handleUpdateConversation, handleSend]);
+
+  const activePersona =
+    EDUCATIONAL_PERSONAS.find((p) => p.id === activePersonaId) || EDUCATIONAL_PERSONAS[0];
+  const hasCloudConfigured =
+    typeof window !== 'undefined' && Boolean(getSettings().cloudAI?.apiKey?.trim());
+  const aiEngineReady = models.length > 0 || hasCloudConfigured;
+
   return (
-    <div className="relative flex-1 overflow-hidden bg-void flex flex-col">
-      <Scanlines />
+    <div className="relative flex-1 overflow-hidden bg-[var(--canvas-bg)] flex flex-col">
       <>
         <div
-          className="max-h-full overflow-x-hidden overflow-y-auto select-text"
+          className="max-h-full overflow-x-hidden overflow-y-auto select-text pb-32"
           ref={chatContainerRef}
           onScroll={handleScroll}
         >
           {selectedConversation?.messages.length === 0 ? (
             <>
-              <div className="mx-auto flex flex-col space-y-6 md:space-y-12 px-4 pt-6 md:pt-16 sm:max-w-[600px]">
-                <div className="text-center">
-                  <h1 className="text-4xl md:text-5xl font-header font-bold text-transparent bg-clip-text bg-gradient-to-r from-primary-500 to-tech-500 mb-4 animate-fade-in text-glow">
-                    {models.length === 0 ? (
-                      <div className="flex items-center justify-center">
-                        <Spinner size="20px" className="mr-3" />
-                        <span className="text-gray-300">Initializing Core...</span>
-                      </div>
-                    ) : (
-                      <GlitchText text="NOVA" />
-                    )}
+              <div className="mx-auto flex flex-col space-y-5 md:space-y-6 px-4 pt-6 md:pt-10 sm:max-w-[660px]">
+                {/* Quick mobile sidebar toggles */}
+                <div className="flex items-center justify-between sm:hidden">
+                  <button
+                    type="button"
+                    onClick={() => homeDispatch({ field: 'showChatbar', value: !showChatbar })}
+                    className="apple-glass-pill px-3 py-1.5 text-xs flex items-center gap-1.5"
+                  >
+                    <IconLayoutSidebarLeftExpand className="w-3.5 h-3.5" />
+                    History
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => homeDispatch({ field: 'showPromptbar', value: !showPromptbar })}
+                    className="apple-glass-pill px-3 py-1.5 text-xs flex items-center gap-1.5"
+                  >
+                    <IconSparkles className="w-3.5 h-3.5" />
+                    Prompts
+                  </button>
+                </div>
+
+                <div className="text-center space-y-2">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full apple-glass-pill text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">
+                    <span className={`w-1.5 h-1.5 rounded-full ${aiEngineReady ? 'bg-emerald-500' : 'bg-amber-500'}`} />
+                    <span>FBISE Class {selectedGrade}th • Neural Core</span>
+                  </div>
+                  <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                    Nova Edu Assistant
                   </h1>
-                  <p className="text-gray-400 text-lg animate-slide-up font-mono">
-                    NEURAL INTERFACE ONLINE
+                  <p className="text-slate-500 dark:text-slate-400 text-sm max-w-md mx-auto leading-relaxed">
+                    {models.length > 0
+                      ? 'Ask questions across Federal Board textbooks, attach PDFs/images, or activate an educational persona below.'
+                      : hasCloudConfigured
+                      ? 'Connected via Cloud AI fallback. Select a persona or starter prompt below.'
+                      : 'Local Ollama offline — connect Ollama on port 11434 or add a Cloud AI key in Settings.'}
                   </p>
                 </div>
 
                 {models.length > 0 && (
-                  <div className="border border-white/20 bg-panel p-6 shadow-none rounded-none w-full max-w-lg mx-auto">
-                    <div className="space-y-2 border-b border-white/10 pb-4 mb-4">
-                      <h2 className="text-xl font-header tracking-widest text-white">SYSTEM_CONFIG</h2>
-                      <p className="font-mono text-xs text-gray-500 uppercase">Input parameters required</p>
+                  <div className="apple-glass-card p-5 rounded-2xl w-full max-w-xl mx-auto space-y-4">
+                    <div className="space-y-1 border-b border-slate-200/60 dark:border-white/[0.08] pb-3">
+                      <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Model & Parameters</h2>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">Configure your active model and response creativity</p>
                     </div>
 
                     <div className="space-y-4">
@@ -554,59 +622,139 @@ export const Chat = memo(({ stopConversationRef }: Props) => {
                     </div>
                   </div>
                 )}
+
+                <div className="apple-glass-card p-5 rounded-2xl w-full max-w-xl mx-auto space-y-4">
+                  <div className="flex items-center justify-between border-b border-slate-200/60 dark:border-white/[0.08] pb-2.5">
+                    <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 uppercase tracking-wider">
+                      FBISE Educational Personas
+                    </span>
+                    <span className="text-[11px] text-slate-400 dark:text-slate-500">
+                      Active: {activePersona.title}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {EDUCATIONAL_PERSONAS.map((p) => {
+                      const isSelected = activePersonaId === p.id;
+                      return (
+                        <button
+                          key={p.id}
+                          type="button"
+                          onClick={() => {
+                            setActivePersonaId(p.id);
+                            handleUpdateConversation(selectedConversation, {
+                              key: 'prompt',
+                              value: p.systemPrompt,
+                            });
+                            toast.success(`Activated: ${p.title}`);
+                          }}
+                          className={`p-3 rounded-xl border text-left transition-all space-y-1 group active:scale-[0.99] ${
+                            isSelected
+                              ? 'bg-sky-500/10 dark:bg-sky-500/20 border-sky-500/40 ring-1 ring-sky-500/30'
+                              : 'apple-glass-subtle border-slate-200/70 dark:border-white/10 hover:border-slate-400 dark:hover:border-white/25'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-1.5 font-semibold text-xs text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-300">
+                            <span className="flex items-center gap-1.5 truncate">
+                              <span>{p.icon}</span>
+                              <span className="truncate">{p.title}</span>
+                            </span>
+                            {isSelected && (
+                              <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-sky-500 text-white font-mono">
+                                Active
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 leading-tight">
+                            {p.description}
+                          </p>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Starter Suggestions for Selected Persona */}
+                  <div className="pt-2 border-t border-slate-200/60 dark:border-white/[0.08] space-y-2">
+                    <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                      Quick Starters ({activePersona.title}):
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {activePersona.starterSuggestions.map((suggestion, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => handleSend({ role: 'user', content: suggestion }, 0)}
+                          className="apple-glass-pill px-3 py-1.5 text-xs text-left text-slate-700 dark:text-slate-200 hover:border-sky-500/50 transition-all active:scale-95"
+                        >
+                          {suggestion}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
               </div>
             </>
+
           ) : (
             <>
-              <div className="sticky top-0 z-10 flex justify-between items-center bg-panel/90 border-b border-white/10 py-2 px-4 backdrop-blur-sm">
+              <div className="sticky top-0 z-10 flex justify-between items-center bg-white/80 dark:bg-[#090a0f]/80 border-b border-slate-200/80 dark:border-white/[0.08] py-2 px-4 backdrop-blur-xl text-xs text-slate-700 dark:text-slate-300">
                 <div className="flex items-center gap-2">
-                  <span className="font-medium">{t('Model')}:</span>
-                  <span className="text-primary-600 dark:text-primary-400 font-semibold">{selectedConversation?.model.name}</span>
+                  <button
+                    type="button"
+                    onClick={() => homeDispatch({ field: 'showChatbar', value: !showChatbar })}
+                    className="sm:hidden p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-white/10"
+                    title="Toggle chat history"
+                  >
+                    <IconLayoutSidebarLeftExpand size={15} />
+                  </button>
+                  <span className="text-slate-400 dark:text-slate-500 font-medium">{t('Model')}:</span>
+                  <span className="text-slate-900 dark:text-white font-semibold truncate max-w-[140px]">
+                    {selectedConversation?.model?.name || 'Cloud / Offline'}
+                  </span>
                 </div>
-                <div className="w-1 h-1 bg-gray-400 dark:bg-gray-600 rounded-full"></div>
+                <div className="w-1 h-1 bg-slate-300 dark:bg-slate-700 rounded-full"></div>
                 <div className="flex items-center gap-2">
-                  <span className="font-medium">{t('Temp')}:</span>
-                  <span className="text-gray-700 dark:text-gray-300 font-semibold">{selectedConversation?.temperature}</span>
+                  <span className="text-slate-400 dark:text-slate-500 font-medium">{t('Temp')}:</span>
+                  <span className="text-slate-900 dark:text-white font-mono tabular-nums font-semibold">{selectedConversation?.temperature}</span>
                 </div>
                 <div className="flex items-center gap-1 ml-4">
                   <button
-                    className="p-2 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-800 dark:hover:text-gray-200 transition-all duration-200 hover:scale-105"
+                    className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition-colors"
                     onClick={handleSettings}
                     title={t('Settings') as string || 'Settings'}
                   >
-                    <IconSettings size={16} />
+                    <IconSettings size={15} />
                   </button>
                   <button
-                    className="p-2 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-800 dark:hover:text-gray-200 transition-all duration-200 hover:scale-105"
+                    className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition-colors"
                     onClick={copyConversation}
                     title={t('Copy messages') as string || 'Copy messages'}
                   >
-                    <IconClipboard size={16} />
+                    <IconClipboard size={15} />
                   </button>
                   <button
-                    className="p-2 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-800 dark:hover:text-gray-200 transition-all duration-200 hover:scale-105"
+                    className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition-colors"
                     onClick={onClearAll}
                     title={t('Clear all') as string || 'Clear all'}
                   >
-                    <IconClearAll size={16} />
+                    <IconClearAll size={15} />
                   </button>
                   <button
-                    className="p-2 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-800 dark:hover:text-gray-200 transition-all duration-200 hover:scale-105"
+                    className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition-colors"
                     onClick={toggleAutoScroll}
                     title={autoScrollLocked ? (t('Enable auto-scroll') as string || 'Enable auto-scroll') : (t('Disable auto-scroll') as string || 'Disable auto-scroll')}
                   >
                     {autoScrollLocked ? (
-                      <IconPlayerPlay size={16} />
+                      <IconPlayerPlay size={15} />
                     ) : (
-                      <IconPlayerPause size={16} />
+                      <IconPlayerPause size={15} />
                     )}
                   </button>
                 </div>
               </div>
               {showSettings && (
                 <div className="flex flex-col space-y-6 md:mx-auto md:max-w-xl md:gap-6 md:py-4 md:pt-8 lg:max-w-2xl lg:px-0 xl:max-w-3xl animate-slide-down">
-                  <div className="card p-6">
-                    <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">Model Settings</h3>
+                  <div className="apple-glass-card p-6 rounded-2xl">
+                    <h3 className="text-base font-semibold text-slate-900 dark:text-white mb-4">Model Settings</h3>
                     <ModelSelect />
                   </div>
                 </div>

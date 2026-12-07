@@ -183,11 +183,11 @@ export const SystemPrompt: FC<Props> = ({
 
   return (
     <div className="flex flex-col">
-      <label className="mb-2 text-left text-neutral-700 dark:text-neutral-400">
+      <label className="mb-1.5 text-left text-xs font-semibold text-slate-700 dark:text-slate-300">
         {t('Persona')}
       </label>
       <select
-        className="w-full rounded-lg border border-neutral-200 bg-transparent px-4 py-3 text-neutral-900 dark:border-neutral-600 dark:text-neutral-100 mb-4"
+        className="w-full apple-input px-3 py-2 text-xs text-slate-900 dark:text-white mb-3 cursor-pointer"
         onChange={(e) => {
           const selectedPersona = DEFAULT_PERSONAS.find(p => p.id === e.target.value);
           if (selectedPersona) {
@@ -196,20 +196,20 @@ export const SystemPrompt: FC<Props> = ({
           }
         }}
       >
-        <option value="" disabled selected className="bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100">Select a persona...</option>
+        <option value="" disabled selected className="bg-white text-slate-900 dark:bg-[#12151c] dark:text-white">Select a persona...</option>
         {DEFAULT_PERSONAS.map((persona) => (
-          <option key={persona.id} value={persona.id} className="bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100">
+          <option key={persona.id} value={persona.id} className="bg-white text-slate-900 dark:bg-[#12151c] dark:text-white">
             {persona.name}
           </option>
         ))}
       </select>
 
-      <label className="mb-2 text-left text-neutral-700 dark:text-neutral-400">
+      <label className="mb-1.5 text-left text-xs font-semibold text-slate-700 dark:text-slate-300">
         {t('System Prompt')}
       </label>
       <textarea
         ref={textareaRef}
-        className="w-full rounded-lg border border-neutral-200 bg-transparent px-4 py-3 text-neutral-900 dark:border-neutral-600 dark:text-neutral-100"
+        className="w-full apple-input p-3 text-xs text-slate-900 dark:text-white font-mono"
         style={{
           resize: 'none',
           bottom: `${textareaRef?.current?.scrollHeight}px`,

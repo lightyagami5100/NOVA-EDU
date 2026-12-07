@@ -24,11 +24,10 @@ import { CodeBlock } from '../Markdown/CodeBlock';
 import { MemoizedReactMarkdown } from '../Markdown/MemoizedReactMarkdown';
 import { useTextToSpeech } from '@/hooks/useTextToSpeech';
 
-// Import safely to avoid build issues
+import { renderKatexToHtml } from '@/utils/app/katexRender';
+
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
-// Replace direct import with a dynamic approach for rehype-mathjax
-// import rehypeMathjax from 'rehype-mathjax';
 
 export interface Props {
   message: Message;
@@ -101,17 +100,20 @@ export const ChatMessage: FC<Props> = memo(({ message, messageIndex, onEdit, onS
 
     if (findIndex < 0) return;
 
-    if (
+    const deleteCount =
       findIndex < messages.length - 1 &&
       messages[findIndex + 1].role === 'assistant'
-    ) {
-      messages.splice(findIndex, 2);
-    } else {
-      messages.splice(findIndex, 1);
-    }
+        ? 2
+        : 1;
+
+    const updatedMessages = [
+      ...messages.slice(0, findIndex),
+      ...messages.slice(findIndex + deleteCount),
+    ];
+
     const updatedConversation = {
       ...selectedConversation,
-      messages,
+      messages: updatedMessages,
     };
 
     const { single, all } = updateConversation(
@@ -158,18 +160,18 @@ export const ChatMessage: FC<Props> = memo(({ message, messageIndex, onEdit, onS
       className={`group md:px-4 mb-6`}
       style={{ overflowWrap: 'anywhere' }}
     >
-      <div className={`relative m-auto flex p-4 text-base md:max-w-2xl md:gap-4 lg:max-w-2xl lg:px-0 xl:max-w-3xl rounded-2xl border backdrop-blur-sm transition-all duration-200 ${message.role === 'assistant'
-        ? 'bg-[#0e1728]/80 border-primary-500/20 shadow-message'
-        : 'bg-primary-900/10 border-primary-500/30 flex-row-reverse'
+      <div className={`relative m-auto flex p-4 text-base md:max-w-2xl md:gap-4 lg:max-w-2xl lg:px-4 xl:max-w-3xl rounded-2xl border backdrop-blur-md transition-all duration-200 ${message.role === 'assistant'
+        ? 'bg-white/90 dark:bg-[#12151c]/80 border-slate-200/80 dark:border-white/[0.08] shadow-sm'
+        : 'bg-slate-100/90 dark:bg-white/[0.05] border-slate-200/60 dark:border-white/[0.06] flex-row-reverse'
         }`}>
-        <div className="min-w-[40px] flex justify-center">
+        <div className="min-w-[36px] flex justify-center pt-0.5">
           {message.role === 'assistant' ? (
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-500/10 text-primary-400 shadow-[0_0_15px_rgba(168,85,247,0.2)]">
-              <IconRobot size={22} stroke={1.5} />
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-sm">
+              <IconRobot size={18} stroke={1.8} />
             </div>
           ) : (
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/10 text-blue-400 shadow-[0_0_15px_rgba(59,130,246,0.2)]">
-              <IconUser size={22} stroke={1.5} />
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-200">
+              <IconUser size={18} stroke={1.8} />
             </div>
           )}
         </div>
@@ -216,16 +218,16 @@ export const ChatMessage: FC<Props> = memo(({ message, messageIndex, onEdit, onS
                   </div>
                 </div>
               ) : (
-                <div className="flex-1 font-mono text-sm leading-relaxed">
+                <div className="flex-1 text-sm leading-relaxed text-slate-800 dark:text-slate-100">
                   {message.file && (
-                    <div className="mb-2 inline-flex items-center gap-2 px-3 py-2 bg-void border border-white/20 rounded-none">
-                      <IconFileTypePdf size={16} className="text-red-600" />
-                      <div className="text-sm font-mono">
-                        <div className="font-medium text-white">
+                    <div className="mb-2 inline-flex items-center gap-2 px-3 py-1.5 bg-slate-200/50 dark:bg-white/[0.06] border border-slate-300/60 dark:border-white/10 rounded-xl">
+                      <IconFileTypePdf size={16} className="text-red-500" />
+                      <div className="text-sm">
+                        <div className="font-medium text-slate-900 dark:text-white">
                           {message.file.name}
                         </div>
                         {message.file.metadata && (
-                          <div className="text-xs text-gray-500">
+                          <div className="text-xs text-slate-500 dark:text-slate-400">
                             {message.file.metadata.pages && `${message.file.metadata.pages} PGS`}
                             {message.file.metadata.title && ` • ${message.file.metadata.title}`}
                           </div>
@@ -233,7 +235,7 @@ export const ChatMessage: FC<Props> = memo(({ message, messageIndex, onEdit, onS
                       </div>
                     </div>
                   )}
-                  <div className="prose whitespace-pre-wrap dark:prose-invert font-mono max-w-none">
+                  <div className="prose whitespace-pre-wrap dark:prose-invert font-sans max-w-none text-slate-900 dark:text-slate-100">
                     {message.content}
                   </div>
                 </div>
@@ -247,7 +249,7 @@ export const ChatMessage: FC<Props> = memo(({ message, messageIndex, onEdit, onS
                     title={isMessageSpeaking ? "Stop speaking" : "Speak message"}
                   >
                     {isMessageSpeaking ? (
-                      <IconPlayerStop size={18} stroke={1.5} className="text-acid animate-pulse" />
+                      <IconPlayerStop size={18} stroke={1.5} className="text-red-500 animate-pulse" />
                     ) : (
                       <IconVolume size={18} stroke={1.5} className="group-hover/tooltip:scale-125 transition-transform duration-200" />
                     )}
@@ -279,10 +281,29 @@ export const ChatMessage: FC<Props> = memo(({ message, messageIndex, onEdit, onS
           ) : (
             <div className="flex flex-row">
               <MemoizedReactMarkdown
-                className="prose dark:prose-invert flex-1"
+                className="prose dark:prose-invert flex-1 max-w-none"
                 remarkPlugins={[remarkGfm, remarkMath]}
                 components={{
+                  pre({ children }: any) {
+                    return <>{children}</>;
+                  },
                   code({ node, className, children, ...props }: any) {
+                    if ((className || '').includes('language-math')) {
+                      const isDisplay = (className || '').includes('math-display');
+                      const tex = String(children).replace(/\n$/, '').replace('`▍`', '').replace('▍', '');
+                      const html = renderKatexToHtml(tex, isDisplay);
+                      return isDisplay ? (
+                        <div
+                          className="my-3 overflow-x-auto py-1 text-center"
+                          dangerouslySetInnerHTML={{ __html: html }}
+                        />
+                      ) : (
+                        <span
+                          className="inline-block align-middle"
+                          dangerouslySetInnerHTML={{ __html: html }}
+                        />
+                      );
+                    }
                     const match = /language-(\w+)/.exec(className || '');
                     const inline = !match && !String(children).includes('\n');
                     const childrenArray = Array.isArray(children) ? children : [children];
@@ -300,7 +321,7 @@ export const ChatMessage: FC<Props> = memo(({ message, messageIndex, onEdit, onS
 
                     return !inline ? (
                       <CodeBlock
-                        key={Math.random()}
+                        key={`code-${messageIndex}-${(match && match[1]) || 'txt'}`}
                         language={(match && match[1]) || ''}
                         value={String(children).replace(/\n$/, '')}
                         {...props}
@@ -345,7 +366,7 @@ export const ChatMessage: FC<Props> = memo(({ message, messageIndex, onEdit, onS
                   title={isMessageSpeaking ? "Stop speaking" : "Speak message"}
                 >
                   {isMessageSpeaking ? (
-                    <IconPlayerStop size={18} stroke={1.5} className="text-acid animate-pulse" />
+                    <IconPlayerStop size={18} stroke={1.5} className="text-red-500 animate-pulse" />
                   ) : (
                     <IconVolume size={18} stroke={1.5} className="group-hover/tooltip:scale-125 transition-transform duration-200" />
                   )}
@@ -366,32 +387,32 @@ export const ChatMessage: FC<Props> = memo(({ message, messageIndex, onEdit, onS
               </div>
             </div>
           )}
+
+          {/* Generative Follow-up Chips */}
+          {message.role === 'assistant' && !isEditing && (
+            (() => {
+              const suggestionRegex = /\[SUGGESTION:\s*(.*?)\]/g;
+              const suggestions = Array.from(message.content.matchAll(suggestionRegex), m => m[1]);
+
+              if (suggestions.length > 0) {
+                return (
+                  <div className="flex flex-wrap gap-2 mt-3 pt-2 border-t border-slate-200/60 dark:border-white/10">
+                    {suggestions.map((suggestion, index) => (
+                      <button
+                        key={index}
+                        className="apple-glass-pill px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white shadow-sm transition-all active:scale-95"
+                        onClick={() => onSend?.({ role: 'user', content: suggestion })}
+                      >
+                        {suggestion}
+                      </button>
+                    ))}
+                  </div>
+                );
+              }
+              return null;
+            })()
+          )}
         </div>
-
-        {/* Generative Follow-up Chips */}
-        {message.role === 'assistant' && !isEditing && (
-          (() => {
-            const suggestionRegex = /\[SUGGESTION: (.*?)\]/g;
-            const suggestions = Array.from(message.content.matchAll(suggestionRegex), m => m[1]);
-
-            if (suggestions.length > 0) {
-              return (
-                <div className="flex flex-wrap gap-2 mt-2 ml-10 pl-1">
-                  {suggestions.map((suggestion, index) => (
-                    <button
-                      key={index}
-                      className="px-4 py-2 text-xs font-medium text-acid border border-acid/30 rounded-full hover:bg-acid/10 transition-colors duration-200 animate-in fade-in slide-in-from-top-1"
-                      onClick={() => onSend?.({ role: 'user', content: suggestion })}
-                    >
-                      {suggestion}
-                    </button>
-                  ))}
-                </div>
-              );
-            }
-            return null;
-          })()
-        )}
       </div>
     </div>
   );

@@ -40,9 +40,10 @@ const Search: FC<Props> = ({ placeholder, searchTerm, onSearch }) => {
   return (
     <div className="relative flex items-center">
       <input
-        className="w-full flex-1 rounded-md border px-4 py-3 pr-10 text-[14px] leading-3 
-          border-primary-500/20 bg-panel text-gray-100 placeholder-gray-500 focus:border-acid rounded-none
-          dark:border-white/20 dark:bg-[#0e1728] dark:text-white dark:placeholder-white/60"
+        className="w-full flex-1 rounded-xl border px-3.5 py-2 pr-9 text-xs 
+          border-slate-200/80 bg-slate-100/80 text-slate-900 placeholder-slate-400 
+          dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:placeholder-slate-500 
+          focus:outline-none focus:border-slate-400 dark:focus:border-white/25 transition-all"
         type="text"
         placeholder={t(placeholder) || ''}
         value={localTerm}

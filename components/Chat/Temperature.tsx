@@ -31,19 +31,19 @@ export const TemperatureSlider: FC<Props> = ({
 
   return (
     <div className="flex flex-col">
-      <label className="mb-2 text-left text-neutral-700 dark:text-neutral-400">
+      <label className="mb-1 text-left text-xs font-semibold text-slate-700 dark:text-slate-300">
         {label}
       </label>
-      <span className="text-[12px] text-black/60 dark:text-white/70 text-sm">
+      <span className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
         {t(
           'Higher values like 0.8 will make the output more random, while lower values like 0.2 will make it more focused and deterministic.',
         )}
       </span>
-      <span className="mt-2 mb-1 text-center text-neutral-900 dark:text-neutral-100">
+      <span className="mt-2 mb-1 text-center font-mono text-sm font-semibold text-slate-900 dark:text-white tabular-nums">
         {temperature.toFixed(1)}
       </span>
       <input
-        className="cursor-pointer"
+        className="cursor-pointer accent-slate-900 dark:accent-white"
         type="range"
         min={0}
         max={1}
@@ -51,7 +51,7 @@ export const TemperatureSlider: FC<Props> = ({
         value={temperature}
         onChange={handleChange}
       />
-      <ul className="w mt-2 pb-8 flex justify-between px-[24px] text-neutral-900 dark:text-neutral-100">
+      <ul className="w mt-2 pb-6 flex justify-between px-[20px] text-[11px] text-slate-500 dark:text-slate-400">
         <li className="flex justify-center">
           <span className="absolute">{t('Precise')}</span>
         </li>

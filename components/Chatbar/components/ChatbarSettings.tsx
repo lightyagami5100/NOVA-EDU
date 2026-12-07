@@ -43,7 +43,7 @@ export const ChatbarSettings = () => {
   } = useContext(ChatbarContext);
 
   return (
-    <div className="flex flex-col items-center space-y-1 border-t border-white/20 pt-1 text-sm">
+    <div className="flex flex-col items-center space-y-1 border-t border-slate-200/80 dark:border-white/10 pt-1 text-sm">
       {conversations.length > 0 ? (
         <ClearConversations onClearConversations={handleClearConversations} />
       ) : null}
@@ -57,10 +57,11 @@ export const ChatbarSettings = () => {
       />
 
       <SidebarButton
-        text={t('Financial Dashboard')}
+        text={t('Campus Fees & Budget')}
         icon={<IconChartBar size={18} />}
-        onClick={() => homeDispatch({ field: 'showDashboard', value: !showDashboard })}
+        onClick={() => homeDispatch({ field: 'activeWorkspace', value: 'finance' })}
       />
+
 
 
 

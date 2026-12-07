@@ -33,8 +33,19 @@ import { Prompt } from '@/types/prompt';
 
 import { Chat } from '@/components/Chat/Chat';
 import { Chatbar } from '@/components/Chatbar/Chatbar';
-import { Navbar } from '@/components/Mobile/Navbar';
 import Promptbar from '@/components/Promptbar';
+import { CampusNavbar } from '@/components/Campus/CampusNavbar';
+import { CampusCommandPalette } from '@/components/Campus/CampusCommandPalette';
+import { SettingDialog } from '@/components/Settings/SettingDialog';
+import { StudentStudio } from '@/components/Student/StudentStudio';
+import { TeacherCockpit } from '@/components/Teacher/TeacherCockpit';
+import { AdminCommandCenter } from '@/components/Admin/AdminCommandCenter';
+import { AttendanceHub } from '@/components/Campus/AttendanceHub';
+import { ReportCardHub } from '@/components/Campus/ReportCardHub';
+import { FinancialDashboard } from '@/components/Settings/FinancialDashboard';
+import { AppleSummaryHub } from '@/components/Campus/AppleSummaryHub';
+import { AppleBookshelfHub } from '@/components/Campus/AppleBookshelfHub';
+import { AppleFloatingTabBar } from '@/components/Campus/AppleFloatingTabBar';
 
 import HomeContext from './home.context';
 import { HomeInitialState, initialState } from './home.state';
@@ -64,6 +75,9 @@ const Home = ({ defaultModelId }: Props) => {
       prompts,
       temperature,
       themeStyle,
+      activeWorkspace,
+      selectedGrade,
+      showSettingsModal,
     },
     dispatch,
   } = contextValue;
@@ -259,6 +273,42 @@ const Home = ({ defaultModelId }: Props) => {
       dispatch({ field: 'prompts', value: JSON.parse(prompts) });
     }
 
+    const savedFinancialData = localStorage.getItem('financialData');
+    if (savedFinancialData) {
+      try {
+        dispatch({ field: 'financialData', value: JSON.parse(savedFinancialData) });
+      } catch (e) {}
+    }
+
+    const savedActiveWorkspace = localStorage.getItem('activeWorkspace');
+    if (savedActiveWorkspace) {
+      dispatch({ field: 'activeWorkspace', value: savedActiveWorkspace as any });
+    }
+
+    const savedGrade = localStorage.getItem('selectedGrade');
+    if (savedGrade) {
+      dispatch({ field: 'selectedGrade', value: savedGrade });
+    }
+
+    const savedSchoolName = localStorage.getItem('schoolName');
+    if (
+      savedSchoolName &&
+      savedSchoolName !== 'Islamabad Model College / FBISE Campus' &&
+      savedSchoolName !== 'Federal Science Academy & College' &&
+      savedSchoolName !== 'Federal Science Academy & College Islamabad'
+    ) {
+      dispatch({ field: 'schoolName', value: savedSchoolName });
+    } else {
+      dispatch({ field: 'schoolName', value: 'Army Public School and College Pothwar' });
+      localStorage.setItem('schoolName', 'Army Public School and College Pothwar');
+    }
+
+    const savedLongTermMemory = localStorage.getItem('longTermMemory');
+    if (savedLongTermMemory) {
+      dispatch({ field: 'longTermMemory', value: savedLongTermMemory });
+    }
+
+
     const conversationHistory = localStorage.getItem('conversationHistory');
     if (conversationHistory) {
       const parsedConversationHistory: Conversation[] =
@@ -299,6 +349,42 @@ const Home = ({ defaultModelId }: Props) => {
     }
   }, [defaultModelId, dispatch, t]);
 
+  useEffect(() => {
+    if (typeof window !== 'undefined' && activeWorkspace) {
+      localStorage.setItem('activeWorkspace', activeWorkspace);
+    }
+  }, [activeWorkspace]);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && selectedGrade) {
+      localStorage.setItem('selectedGrade', selectedGrade);
+    }
+  }, [selectedGrade]);
+
+  // Global Cmd+K / Ctrl+K Command Palette Shortcut
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        dispatch({ field: 'showCommandPalette', value: true });
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      if (lightMode === 'dark') {
+        document.documentElement.classList.add('dark');
+        document.documentElement.classList.remove('light');
+      } else {
+        document.documentElement.classList.remove('dark');
+        document.documentElement.classList.add('light');
+      }
+    }
+  }, [lightMode]);
+
   return (
     <HomeContext.Provider
       value={{
@@ -312,8 +398,11 @@ const Home = ({ defaultModelId }: Props) => {
       }}
     >
       <Head>
-        <title>Chatbot Ollama</title>
-        <meta name="description" content="ChatGPT but local." />
+        <title>Nova Edu // Neural Campus OS</title>
+        <meta
+          name="description"
+          content="AI-Powered Educational Operating System for FBISE and Secondary Schools."
+        />
         <meta
           name="viewport"
           content="height=device-height ,width=device-width, initial-scale=1, user-scalable=no"
@@ -322,24 +411,38 @@ const Home = ({ defaultModelId }: Props) => {
       </Head>
       {selectedConversation && (
         <main
-          className={`flex h-screen w-screen flex-col text-sm text-white dark:text-white ${lightMode} theme-${themeStyle}`}
+          className={`flex h-screen w-screen flex-col text-sm text-slate-900 dark:text-slate-100 ${lightMode === 'dark' ? 'dark' : 'light'} theme-${themeStyle}`}
         >
-          <div className="fixed top-0 w-full sm:hidden">
-            <Navbar
-              selectedConversation={selectedConversation}
-              onNewConversation={handleNewConversation}
-            />
+          <CampusNavbar />
+
+          <div className="flex flex-1 overflow-hidden relative">
+            {activeWorkspace === 'summary' && <AppleSummaryHub />}
+            {activeWorkspace === 'bookshelf' && <AppleBookshelfHub />}
+            {activeWorkspace === 'student' && <StudentStudio />}
+            {activeWorkspace === 'teacher' && <TeacherCockpit />}
+            {activeWorkspace === 'admin' && <AdminCommandCenter />}
+            {activeWorkspace === 'attendance' && <AttendanceHub />}
+            {activeWorkspace === 'report_card' && <ReportCardHub />}
+            {activeWorkspace === 'finance' && <FinancialDashboard />}
+            {activeWorkspace === 'chat' && (
+              <div className="flex h-full w-full">
+                <Chatbar />
+                <div className="flex flex-1 min-w-0">
+                  <Chat stopConversationRef={stopConversationRef} />
+                </div>
+                <Promptbar />
+              </div>
+            )}
+
+            {/* Apple Floating Pill Dock */}
+            <AppleFloatingTabBar />
           </div>
 
-          <div className="flex h-full w-full pt-[48px] sm:pt-0">
-            <Chatbar />
-
-            <div className="flex flex-1">
-              <Chat stopConversationRef={stopConversationRef} />
-            </div>
-
-            <Promptbar />
-          </div>
+          <CampusCommandPalette />
+          <SettingDialog
+            open={showSettingsModal}
+            onClose={() => dispatch({ field: 'showSettingsModal', value: false })}
+          />
         </main>
       )}
     </HomeContext.Provider>

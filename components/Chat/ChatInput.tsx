@@ -1,10 +1,14 @@
 import {
   IconArrowDown,
   IconBolt,
+  IconFileTypePdf,
+  IconPaperclip,
+  IconPhoto,
   IconPlayerStop,
   IconRepeat,
   IconSend,
   IconMicrophone,
+  IconX,
 } from '@tabler/icons-react';
 import {
   KeyboardEvent,
@@ -63,6 +67,10 @@ export const ChatInput = ({
   const [promptInputValue, setPromptInputValue] = useState('');
   const [variables, setVariables] = useState<string[]>([]);
   const [isModalVisible, setIsModalVisible] = useState(false);
+  const [attachedFile, setAttachedFile] = useState<Message['file'] | null>(null);
+  const [attachedImages, setAttachedImages] = useState<string[]>([]);
+  const [isParsingFile, setIsParsingFile] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Sound Effects
   const { playClick, playHover, playSend } = useSoundEffects();
@@ -100,19 +108,114 @@ export const ChatInput = ({
   };
 
 
+  const handleFileAttach = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    e.target.value = '';
+
+    if (file.type.startsWith('image/')) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = String(reader.result || '');
+        const rawBase64 = result.replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, '');
+        setAttachedImages([rawBase64]);
+        setAttachedFile({
+          name: file.name,
+          size: file.size,
+          type: file.type,
+          metadata: { kind: 'image', preview: 'Image attached for vision analysis' },
+        });
+        toast.success(`Attached image: ${file.name}`);
+      };
+      reader.readAsDataURL(file);
+      return;
+    }
+
+    if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+      setIsParsingFile(true);
+      try {
+        const buf = await file.arrayBuffer();
+        const res = await fetch('/api/parse-pdf', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/pdf',
+            'x-file-name': encodeURIComponent(file.name),
+          },
+          body: buf,
+        });
+        if (res.status === 413) {
+          toast.error('PDF exceeds the 4.5 MB cloud serverless limit. Try a smaller chapter/excerpt.');
+          return;
+        }
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          toast.error(data?.message || 'Could not parse PDF');
+        } else {
+          setAttachedImages([]);
+          setAttachedFile({
+            name: file.name,
+            size: file.size,
+            type: file.type,
+            metadata: {
+              kind: 'pdf',
+              pages: data.pages,
+              title: data.info?.title,
+              contentText: data.text,
+              preview: `${data.pages} pages extracted`,
+            },
+          });
+          toast.success(`Extracted ${data.pages} pages from ${file.name}`);
+        }
+      } catch {
+        toast.error('Failed to upload PDF');
+      } finally {
+        setIsParsingFile(false);
+      }
+      return;
+    }
+
+    // Plain text / markdown / csv
+    const text = await file.text();
+    setAttachedImages([]);
+    setAttachedFile({
+      name: file.name,
+      size: file.size,
+      type: file.type || 'text/plain',
+      metadata: {
+        kind: 'text',
+        contentText: text.slice(0, 30000),
+        preview: `${text.length} chars attached`,
+      },
+    });
+    toast.success(`Attached: ${file.name}`);
+  };
+
   const handleSend = () => {
     if (messageIsStreaming) {
       return;
     }
 
-    if (!content) {
-      alert(t('Please enter a message'));
+    if (!content?.trim() && !attachedFile) {
+      toast.error(t('Please enter a message') || 'Please enter a message');
       return;
     }
 
+    const finalContent =
+      content?.trim() ||
+      (attachedFile ? `Please analyze the attached file: ${attachedFile.name}` : '');
+
     playSend();
-    onSend({ role: 'user', content });
+    onSend(
+      {
+        role: 'user',
+        content: finalContent,
+        ...(attachedFile ? { file: attachedFile } : {}),
+      },
+      attachedImages.length > 0 ? attachedImages : undefined
+    );
     setContent('');
+    setAttachedFile(null);
+    setAttachedImages([]);
 
     if (window.innerWidth < 640 && textareaRef && textareaRef.current) {
       textareaRef.current.blur();
@@ -154,7 +257,7 @@ export const ChatInput = ({
       if (e.key === 'ArrowDown') {
         e.preventDefault();
         setActivePromptIndex((prevIndex) =>
-          prevIndex < prompts.length - 1 ? prevIndex + 1 : prevIndex,
+          prevIndex < filteredPrompts.length - 1 ? prevIndex + 1 : prevIndex,
         );
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
@@ -164,7 +267,7 @@ export const ChatInput = ({
       } else if (e.key === 'Tab') {
         e.preventDefault();
         setActivePromptIndex((prevIndex) =>
-          prevIndex < prompts.length - 1 ? prevIndex + 1 : 0,
+          prevIndex < filteredPrompts.length - 1 ? prevIndex + 1 : 0,
         );
       } else if (e.key === 'Enter') {
         e.preventDefault();
@@ -297,10 +400,10 @@ export const ChatInput = ({
       <div className="mx-auto flex max-w-3xl flex-col items-center">
         {messageIsStreaming && (
           <button
-            className="mb-4 flex w-fit items-center gap-3 rounded-full bg-white dark:bg-[#1a2332] py-2 px-6 text-sm font-medium text-gray-900 dark:text-white shadow-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition-all border border-gray-200 dark:border-primary-500/30 backdrop-blur-md"
+            className="mb-3 flex w-fit items-center gap-2 rounded-full apple-glass-pill py-2 px-5 text-xs font-medium text-slate-800 dark:text-slate-200 shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all"
             onClick={handleStopConversation}
           >
-            <IconPlayerStop size={16} stroke={2} /> {t('Stop Generating')}
+            <IconPlayerStop size={14} stroke={2} className="text-red-500" /> {t('Stop Generating')}
           </button>
         )}
 
@@ -308,60 +411,114 @@ export const ChatInput = ({
           selectedConversation &&
           selectedConversation.messages.length > 0 && (
             <button
-              className="mb-4 flex w-fit items-center gap-3 rounded-none bg-panel py-2 px-6 text-sm font-mono text-acid border border-acid shadow-[0_0_10px_rgba(208,0,255,0.2)] hover:bg-acid hover:text-black transition-all"
+              className="mb-3 flex w-fit items-center gap-2 rounded-full apple-glass-pill py-2 px-5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all"
               onClick={onRegenerate}
             >
-              <IconRepeat size={16} stroke={2} /> {t('REGENERATE_RESPONSE')}
+              <IconRepeat size={14} stroke={2} /> {t('Regenerate response')}
             </button>
           )}
 
-        <div className="relative flex w-full flex-col rounded-2xl border border-primary-500/30 bg-[#0e1728]/70 shadow-[0_0_20px_rgba(0,0,0,0.3)] backdrop-blur-xl transition-all duration-200 group focus-within:border-primary-500/60 focus-within:bg-[#0e1728]/80 focus-within:shadow-[0_0_25px_rgba(168,85,247,0.15)]">
-          <div
-            className="absolute left-3 top-3 rounded-none p-2 text-primary-500 opacity-100 transition-all duration-200"
-          >
-            <span className="font-mono font-bold text-lg">{'>'}</span>
+        <div className="relative flex w-full flex-col rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-white/95 dark:bg-[#12151c]/90 shadow-xl backdrop-blur-2xl p-2 transition-all duration-200 focus-within:border-slate-400 dark:focus-within:border-white/25 focus-within:shadow-2xl">
+          {attachedFile && (
+            <div className="flex items-center justify-between gap-2 px-3 py-1.5 mb-1.5 rounded-xl bg-sky-500/10 border border-sky-500/20 text-xs">
+              <div className="flex items-center gap-2 min-w-0">
+                {attachedFile.metadata?.kind === 'image' ? (
+                  <IconPhoto className="w-4 h-4 text-sky-500 shrink-0" />
+                ) : (
+                  <IconFileTypePdf className="w-4 h-4 text-rose-500 shrink-0" />
+                )}
+                <span className="font-semibold text-slate-800 dark:text-white truncate">
+                  {attachedFile.name}
+                </span>
+                {attachedFile.metadata?.preview && (
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400 shrink-0">
+                    ({attachedFile.metadata.preview})
+                  </span>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setAttachedFile(null);
+                  setAttachedImages([]);
+                }}
+                className="p-1 rounded-full hover:bg-black/10 dark:hover:bg-white/10 text-slate-500"
+                title="Remove attachment"
+              >
+                <IconX className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+
+          <div className="flex w-full items-end gap-2">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".pdf,.txt,.md,.csv,image/*"
+              className="hidden"
+              onChange={handleFileAttach}
+            />
+            <button
+              type="button"
+              disabled={isParsingFile}
+              onClick={() => fileInputRef.current?.click()}
+              title="Attach PDF textbook, notes, or handwritten image"
+              className="p-2 mb-1 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition-colors disabled:opacity-40"
+            >
+              {isParsingFile ? (
+                <div className="h-4 w-4 animate-spin rounded-full border-2 border-sky-500 border-t-transparent" />
+              ) : (
+                <IconPaperclip size={18} stroke={1.8} />
+              )}
+            </button>
+
+            <textarea
+              ref={textareaRef}
+              className="m-0 flex-1 resize-none border-0 bg-transparent px-2 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-0 transition-all font-sans leading-relaxed"
+              style={{
+                resize: 'none',
+                bottom: `${textareaRef?.current?.scrollHeight}px`,
+                maxHeight: '400px',
+                overflow: `${textareaRef.current && textareaRef.current.scrollHeight > 400
+                  ? 'auto'
+                  : 'hidden'
+                  }`,
+              }}
+              placeholder={
+                t('Ask Nova AI anything about FBISE curriculum, lesson plans, or past papers...') || ''
+              }
+              value={content}
+              rows={1}
+              onCompositionStart={() => setIsTyping(true)}
+              onCompositionEnd={() => setIsTyping(false)}
+              onChange={handleChange}
+              onKeyDown={handleKeyDown}
+            />
+
+            <div className="flex items-center gap-1 pb-1 pr-1">
+              <button
+                className={`p-2 rounded-xl transition-all duration-150 ${isListening ? 'text-red-500 bg-red-500/10 animate-pulse' : 'text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10'}`}
+                onClick={toggleListening}
+                title={isListening ? 'Stop listening' : 'Voice dictation'}
+                type="button"
+              >
+                <IconMicrophone size={18} stroke={1.8} />
+              </button>
+
+              <button
+                className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-sm hover:opacity-90 active:scale-95 transition-all duration-150 disabled:opacity-20 disabled:cursor-not-allowed"
+                onClick={handleSend}
+                disabled={(!content?.trim() && !attachedFile) && !messageIsStreaming}
+                type="button"
+              >
+                {messageIsStreaming ? (
+                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-slate-400 border-t-transparent"></div>
+                ) : (
+                  <IconSend size={16} stroke={2.2} />
+                )}
+              </button>
+            </div>
           </div>
-          <textarea
-            ref={textareaRef}
-            className="m-0 w-full resize-none border-0 bg-transparent p-0 py-3 pr-10 pl-10 text-gray-100 placeholder-gray-500 focus:outline-none focus:ring-0 focus:border-transparent transition-all duration-200 md:py-4 md:pl-10 md:pr-12 font-mono"
-            style={{
-              resize: 'none',
-              bottom: `${textareaRef?.current?.scrollHeight}px`,
-              maxHeight: '400px',
-              overflow: `${textareaRef.current && textareaRef.current.scrollHeight > 400
-                ? 'auto'
-                : 'hidden'
-                }`,
-            }}
-            placeholder={
-              t('ENTER_COMMAND...') || ''
-            }
-            value={content}
-            rows={1}
-            onCompositionStart={() => setIsTyping(true)}
-            onCompositionEnd={() => setIsTyping(false)}
-            onChange={handleChange}
-            onKeyDown={handleKeyDown}
-          />
-
-          <button
-            className="absolute right-3 top-3 rounded-none p-2 text-primary-500 hover:bg-acid hover:text-black transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed group border border-transparent hover:border-acid"
-            onClick={handleSend}
-          >
-            {messageIsStreaming ? (
-              <div className="h-4 w-4 animate-spin rounded-full border-t-2 border-acid"></div>
-            ) : (
-              <div className="font-mono font-bold text-xs tracking-widest">SEND</div>
-            )}
-          </button>
-
-          <button
-            className={`absolute right-14 top-3 rounded-none p-2 transition-all duration-200 group border border-transparent hover:border-acid ${isListening ? 'text-red-500 animate-pulse border-red-500' : 'text-primary-500 hover:bg-acid hover:text-black'}`}
-            onClick={toggleListening}
-            title={isListening ? "Stop listening" : "Start listening"}
-          >
-            <IconMicrophone size={18} />
-          </button>
 
 
 

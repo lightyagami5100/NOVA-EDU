@@ -98,9 +98,9 @@ export const FileUpload: FC<Props> = ({
     <div className="relative">
       {!selectedFile ? (
         <div
-          className={`border-2 border-dashed rounded-xl p-6 text-center transition-colors shadow-card ${isDragging
-              ? 'border-acid bg-void'
-              : 'border-white/20 bg-panel'
+          className={`border-2 border-dashed rounded-2xl p-6 text-center transition-all duration-200 ${isDragging
+              ? 'border-sky-500 bg-sky-500/5'
+              : 'border-slate-300 dark:border-white/15 bg-slate-50/50 dark:bg-white/[0.02] hover:border-slate-400 dark:hover:border-white/25'
             }`}
           onDrop={handleDrop}
           onDragOver={handleDragOver}
@@ -109,12 +109,12 @@ export const FileUpload: FC<Props> = ({
           <div className="flex flex-col items-center space-y-2">
             <IconUpload
               size={32}
-              className={`${isDragging ? 'text-acid' : 'text-neutral-400'
+              className={`${isDragging ? 'text-sky-500' : 'text-slate-400 dark:text-slate-500'
                 }`}
             />
-            <div className="text-sm text-neutral-600 dark:text-neutral-400">
+            <div className="text-sm text-slate-600 dark:text-slate-400">
               <span className="font-medium">Drag and drop</span> your file here, or{' '}
-              <label className="font-medium text-acid hover:underline cursor-pointer">
+              <label className="font-medium text-sky-600 dark:text-sky-400 hover:underline cursor-pointer">
                 browse
                 <input
                   type="file"
@@ -124,26 +124,26 @@ export const FileUpload: FC<Props> = ({
                 />
               </label>
             </div>
-            <div className="text-xs text-neutral-500 dark:text-neutral-500">
+            <div className="text-xs text-slate-400 dark:text-slate-500 font-mono">
               Maximum file size: {formatFileSize(maxSize)}
             </div>
           </div>
         </div>
       ) : (
-        <div className="flex items-center justify-between p-3 bg-neutral-100 dark:bg-neutral-800 rounded-lg">
+        <div className="flex items-center justify-between p-3.5 bg-slate-100 dark:bg-white/[0.06] border border-slate-200/80 dark:border-white/10 rounded-xl">
           <div className="flex items-center space-x-3">
             {(() => {
               const n = selectedFile.name.toLowerCase();
               if (selectedFile.type.includes('pdf') || n.endsWith('.pdf')) {
-                return <IconFileTypePdf size={20} className="text-red-600" />;
+                return <IconFileTypePdf size={20} className="text-red-500" />;
               }
               if (selectedFile.type.startsWith('image/')) {
-                return <IconPhoto size={20} className="text-acid" />;
+                return <IconPhoto size={20} className="text-sky-500" />;
               }
               if (selectedFile.type.startsWith('text/') || n.endsWith('.txt') || n.endsWith('.md') || n.endsWith('.markdown')) {
-                return <IconFileText size={20} className="text-green-600" />;
+                return <IconFileText size={20} className="text-emerald-500" />;
               }
-              return <IconFile size={20} className="text-neutral-600" />;
+              return <IconFile size={20} className="text-slate-500" />;
             })()}
             <div className="flex-1 min-w-0">
               <div className="text-sm font-medium text-neutral-900 dark:text-neutral-100 truncate">

@@ -11,6 +11,7 @@ export const ModelSelect = () => {
   const { t } = useTranslation('chat');
 
   function bytesToGB(bytes: number): string {
+    if (!bytes || bytes <= 0) return 'Cloud Hosted';
     return (bytes / 1e9).toFixed(2) + ' GB';
   }
 
@@ -79,12 +80,12 @@ export const ModelSelect = () => {
 
   return (
     <div className="flex flex-col">
-      <label className="mb-2 text-left text-neutral-700 dark:text-neutral-400">
+      <label className="mb-2 text-left text-xs font-semibold text-slate-700 dark:text-slate-300">
         {t('Model')}
       </label>
-      <div className="w-full rounded-xl border border-primary-500/30 bg-[#0b1220]/50 pr-2 text-neutral-900 dark:text-white hover:border-primary-500/50 transition-colors">
+      <div className="w-full apple-input pr-2 text-slate-900 dark:text-white">
         <select
-          className="w-full bg-transparent p-2"
+          className="w-full bg-transparent p-2 focus:outline-none text-xs font-medium cursor-pointer"
           value={selectedConversation?.model?.name || defaultModelId}
           onChange={handleChange}
         >
@@ -92,7 +93,7 @@ export const ModelSelect = () => {
             <option
               key={model.name}
               value={model.name}
-              className="dark:bg-[#0f1d35] dark:text-white"
+              className="bg-white text-slate-900 dark:bg-[#12151c] dark:text-white"
             >
               {model.name === defaultModelId
                 ? `Default (${model.name})`
