@@ -1,0 +1,31 @@
+HOW TO CREATE THE "Nova" USB STICK
+=====================================
+
+1.# How to Create a Portable Nova USB Drive**:
+    -   Copy the ENTIRE `finchatbot` folder to your USB drive.
+
+2.  **Download Portable Components**:
+    You need to manually download two engines that power Nova.
+
+    A.  **Node.js (Portable)**:
+        1.  Go to: https://nodejs.org/en/download/prebuilt-binaries
+        2.  Download the **Windows Binary (.zip)** (64-bit).
+        3.  Create a folder on your USB: `finchatbot\tools\node`
+        4.  Extract the zip contents directly into `tools\node`.
+        5.  (Verify: You should see `node.exe` inside `finchatbot\tools\node`).
+
+    B.  **Ollama (Portable)**:
+        1.  Go to: https://ollama.com/download/windows
+        2.  Download `OllamaSetup.exe`.
+        3.  **TRICK**: You can't just install it. You need the executable.
+            -   *Easier method*: Check if you already have it installed on your PC at `C:\Users\%USERNAME%\AppData\Local\Programs\Ollama\ollama.exe`.
+            -   Copy that `ollama.exe` file.
+        4.  Create a folder on your USB: `finchatbot\tools\ollama`
+        5.  Paste `ollama.exe` there.
+
+3.  **Run It**:
+    -   Plug the USB into ANY Windows computer.
+    -   Double-click `usb_run.bat`.
+    -   Nova will launch without installing anything on the host machine!
+
+NOTE: The first time you run it on a new machine, it might ask for Firewall permissions. This is normal.
