@@ -1,0 +1,26 @@
+HOW TO SHARE THIS APP
+=====================
+
+If you want to share "FinBot Pro" with a friend, follow these steps:
+
+1.  **What to Send**:
+    -   **IMPORTANT**: `node_modules` is huge (~500MB) but not needed for sharing.
+    -   **Safer Method**:
+        1.  **Copy** your `d:\finchatbot` folder to your Desktop.
+        2.  Open the **Copy**.
+        3.  Delete the `chatbot-ollama\node_modules` folder inside the **Copy**.
+        4.  Zip the **Copy** and send it.
+    -   (If you delete `node_modules` in your main folder, your app will stop working until you run `setup_env.bat` again).
+
+2.  **What Your Friend Needs**:
+    -   **Node.js**: They must verify they have Node.js installed (the setup script checks this).
+    -   **Ollama (CRITICAL)**: They must install Ollama from **https://ollama.com/** and have it RUNNING in the background.
+    -   **The Model**: The `setup_env.bat` script handles this automatically now! If Ollama is running, it will download the brain (`gemma3:1b`) for them.
+
+3.  **Instructions for Your Friend**:
+    a.  Unzip the folder.
+    b.  Double-click `setup_env.bat` first (this installs everything).
+    c.  Double-click `run_app.bat` to launch the bot!
+
+--------------------------------------------------------------------------------
+This creates a portable, easy-to-use package.
