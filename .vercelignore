@@ -1,0 +1,9 @@
+node_modules
+.next
+.git
+coverage
+*.tsbuildinfo
+public/fbise_books
+public/fbise_docs
+.env*.local
+
